@@ -52,11 +52,11 @@ function svg_grouptherapy()
       <stop offset="1" stop-color="#7c429e"/>
     </linearGradient>
   </defs>
-  <!-- Four confident offset rings, readable on both light and dark backgrounds -->
-  <circle cx="44.5" cy="54.0" r="31" fill="none" stroke="url(#gt-g)" stroke-width="5.2"/>
-  <circle cx="54.5" cy="55.0" r="31" fill="none" stroke="url(#gt-b)" stroke-width="5.2"/>
-  <circle cx="55.5" cy="45.5" r="31" fill="none" stroke="url(#gt-p)" stroke-width="5.2"/>
-  <circle cx="45.5" cy="44.5" r="31" fill="none" stroke="url(#gt-r)" stroke-width="5.2"/>
+  <!-- Four gently organic, asymmetrically drifted rings with varied radii -->
+  <circle cx="42.8" cy="54.6" r="29.2" fill="none" stroke="url(#gt-g)" stroke-width="3.8"/>
+  <circle cx="55.6" cy="52.4" r="32.2" fill="none" stroke="url(#gt-b)" stroke-width="3.8"/>
+  <circle cx="52.4" cy="43.2" r="30.0" fill="none" stroke="url(#gt-p)" stroke-width="3.8"/>
+  <circle cx="46.4" cy="47.0" r="31.0" fill="none" stroke="url(#gt-r)" stroke-width="3.8"/>
 </svg>
 """
 end
@@ -105,15 +105,26 @@ function svg_wasmmakie()
 end
 
 # ---------------------------------------------------------------------------
-# 5. Snapshot.jl — Open-Source Snapshot.jl 3-Square Mark (from Snapshot.jl/docs)
+# 5. Snapshot.jl — Verbatim Canonical Snapshot favicon.svg (Stacked Frames)
 # ---------------------------------------------------------------------------
 
 function svg_snapshot()
+    canonical = "/Users/daleblack/Documents/dev/GroupTherapyOrg/snapshot/app/static/favicon.svg"
+    if isfile(canonical)
+        return read(canonical, String)
+    end
     return """
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100" role="img" aria-label="Snapshot.jl">
-  <rect x="38" y="15" width="47" height="47" rx="12" fill="#747bd8" stroke="#211C16" stroke-width="5"/>
-  <rect x="11" y="43" width="35" height="35" rx="9" fill="#FBF8F1" stroke="#211C16" stroke-width="5"/>
-  <rect x="53" y="63" width="26" height="26" rx="8" fill="#FBF8F1" stroke="#211C16" stroke-width="5"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100" role="img" aria-label="Snapshot">
+  <style>
+    .accent { fill: #8b7fd4; }
+    @media (prefers-color-scheme: dark) { .accent { fill: #9a8fcf; } }
+  </style>
+  <g transform="translate(-3 0)">
+    <rect x="18" y="15" width="50" height="50" rx="9" fill="#FBF8F1" stroke="#211C16" stroke-width="5"/>
+    <rect x="28" y="25" width="50" height="50" rx="9" fill="#FBF8F1" stroke="#211C16" stroke-width="5"/>
+    <rect class="accent" x="38" y="35" width="50" height="50" rx="9" fill="#8b7fd4" stroke="#211C16" stroke-width="5"/>
+    <circle cx="63" cy="60" r="9" fill="#FBF8F1"/>
+  </g>
 </svg>
 """
 end
@@ -138,12 +149,12 @@ function svg_banner(theme::Symbol)
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 280" width="1200" height="280" role="img" aria-label="Group Therapy: Julia to WebAssembly, Full-Stack Web Apps, Pluto Tools">
   <rect x="1" y="1" width="1198" height="278" rx="6" fill="$(bg)" stroke="$(border)" stroke-width="1.5"/>
 
-  <!-- Crisp, high-readability Group Therapy overlapping-rings emblem -->
+  <!-- Organic, asymmetrically drifted Group Therapy rings with varied radii & crisp stroke -->
   <g transform="translate(88, 52) scale(1.76)">
-    <circle cx="44.5" cy="54.0" r="31" fill="none" stroke="$(g_col)" stroke-width="3.6"/>
-    <circle cx="54.5" cy="55.0" r="31" fill="none" stroke="$(b_col)" stroke-width="3.6"/>
-    <circle cx="55.5" cy="45.5" r="31" fill="none" stroke="$(p_col)" stroke-width="3.6"/>
-    <circle cx="45.5" cy="44.5" r="31" fill="none" stroke="$(r_col)" stroke-width="3.6"/>
+    <circle cx="42.8" cy="54.6" r="29.2" fill="none" stroke="$(g_col)" stroke-width="2.45"/>
+    <circle cx="55.6" cy="52.4" r="32.2" fill="none" stroke="$(b_col)" stroke-width="2.45"/>
+    <circle cx="52.4" cy="43.2" r="30.0" fill="none" stroke="$(p_col)" stroke-width="2.45"/>
+    <circle cx="46.4" cy="47.0" r="31.0" fill="none" stroke="$(r_col)" stroke-width="2.45"/>
   </g>
 
   <!-- Clean bold typography with generous breathing room -->

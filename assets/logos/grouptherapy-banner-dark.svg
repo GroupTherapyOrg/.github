@@ -1,12 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 280" width="1200" height="280" role="img" aria-label="Group Therapy: Julia to WebAssembly, Full-Stack Web Apps, Pluto Tools">
   <rect x="1" y="1" width="1198" height="278" rx="6" fill="#0e0e0d" stroke="rgba(239,236,230,0.12)" stroke-width="1.5"/>
 
-  <!-- Crisp, high-readability Group Therapy overlapping-rings emblem -->
+  <!-- Organic, asymmetrically drifted Group Therapy rings with varied radii & crisp stroke -->
   <g transform="translate(88, 52) scale(1.76)">
-    <circle cx="44.5" cy="54.0" r="31" fill="none" stroke="#54bd42" stroke-width="3.6"/>
-    <circle cx="54.5" cy="55.0" r="31" fill="none" stroke="#6688f5" stroke-width="3.6"/>
-    <circle cx="55.5" cy="45.5" r="31" fill="none" stroke="#b07bd1" stroke-width="3.6"/>
-    <circle cx="45.5" cy="44.5" r="31" fill="none" stroke="#e35b52" stroke-width="3.6"/>
+    <circle cx="42.8" cy="54.6" r="29.2" fill="none" stroke="#54bd42" stroke-width="2.45"/>
+    <circle cx="55.6" cy="52.4" r="32.2" fill="none" stroke="#6688f5" stroke-width="2.45"/>
+    <circle cx="52.4" cy="43.2" r="30.0" fill="none" stroke="#b07bd1" stroke-width="2.45"/>
+    <circle cx="46.4" cy="47.0" r="31.0" fill="none" stroke="#e35b52" stroke-width="2.45"/>
   </g>
 
   <!-- Clean bold typography with generous breathing room -->

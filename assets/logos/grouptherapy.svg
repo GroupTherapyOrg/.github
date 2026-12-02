@@ -17,9 +17,9 @@
       <stop offset="1" stop-color="#7c429e"/>
     </linearGradient>
   </defs>
-  <!-- Four confident offset rings, readable on both light and dark backgrounds -->
-  <circle cx="44.5" cy="54.0" r="31" fill="none" stroke="url(#gt-g)" stroke-width="5.2"/>
-  <circle cx="54.5" cy="55.0" r="31" fill="none" stroke="url(#gt-b)" stroke-width="5.2"/>
-  <circle cx="55.5" cy="45.5" r="31" fill="none" stroke="url(#gt-p)" stroke-width="5.2"/>
-  <circle cx="45.5" cy="44.5" r="31" fill="none" stroke="url(#gt-r)" stroke-width="5.2"/>
+  <!-- Four gently organic, asymmetrically drifted rings with varied radii -->
+  <circle cx="42.8" cy="54.6" r="29.2" fill="none" stroke="url(#gt-g)" stroke-width="3.8"/>
+  <circle cx="55.6" cy="52.4" r="32.2" fill="none" stroke="url(#gt-b)" stroke-width="3.8"/>
+  <circle cx="52.4" cy="43.2" r="30.0" fill="none" stroke="url(#gt-p)" stroke-width="3.8"/>
+  <circle cx="46.4" cy="47.0" r="31.0" fill="none" stroke="url(#gt-r)" stroke-width="3.8"/>
 </svg>

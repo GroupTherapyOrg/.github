@@ -207,7 +207,7 @@ All icons and org banners are generated reproducibly via [`logos/generate_logos.
 | [`assets/logos/wasmtarget.svg`](assets/logos/wasmtarget.svg) | `WasmTarget.jl` | Three clean concentric flat rings (`#FBF8F1`, indigo, coral) |
 | [`assets/logos/therapy.svg`](assets/logos/therapy.svg) | `Therapy.jl` | Simple warm-paper base, Julia-green island dome, and signal orb |
 | [`assets/logos/wasmmakie.svg`](assets/logos/wasmmakie.svg) | `WasmMakie.jl` | Clean mini warm-paper plot card with L-axes, crimson curve, and peak dot |
-| [`assets/logos/snapshot.svg`](assets/logos/snapshot.svg) | `Snapshot.jl` | Open-source `Snapshot.jl` three-square mark (`#747bd8` + `#FBF8F1`) |
+| [`assets/logos/snapshot.svg`](assets/logos/snapshot.svg) | `Snapshot.jl` | Canonical stacked warm-paper frames with lavender front card and shutter dot |
 | [`SpaceStation.jl/frontend/img/spacestation.svg`](https://github.com/GroupTherapyOrg/SpaceStation.jl/blob/main/frontend/img/spacestation.svg) | `SpaceStation.jl` | Canonical three luminous Julia-family planet spheres with blue star twinkles |
 
 ### Light / Dark `<picture>` Banner Usage
