@@ -27,7 +27,7 @@
   <tbody>
     <tr>
       <td align="center" valign="middle">
-        <img alt="WasmTarget.jl" src="https://raw.githubusercontent.com/GroupTherapyOrg/.github/main/assets/logos/wasmtarget.svg" width="40" height="40">
+        <img alt="WasmTarget.jl" src="https://raw.githubusercontent.com/GroupTherapyOrg/.github/main/assets/logos/wasmtarget.svg" width="40">
       </td>
       <td valign="middle">
         <strong><a href="https://github.com/GroupTherapyOrg/WasmTarget.jl">WasmTarget.jl</a></strong>
@@ -38,7 +38,7 @@
     </tr>
     <tr>
       <td align="center" valign="middle">
-        <img alt="Therapy.jl" src="https://raw.githubusercontent.com/GroupTherapyOrg/.github/main/assets/logos/therapy.svg" width="40" height="40">
+        <img alt="Therapy.jl" src="https://raw.githubusercontent.com/GroupTherapyOrg/.github/main/assets/logos/therapy.svg" width="40">
       </td>
       <td valign="middle">
         <strong><a href="https://github.com/GroupTherapyOrg/Therapy.jl">Therapy.jl</a></strong>
@@ -49,7 +49,7 @@
     </tr>
     <tr>
       <td align="center" valign="middle">
-        <img alt="WasmMakie.jl" src="https://raw.githubusercontent.com/GroupTherapyOrg/.github/main/assets/logos/wasmmakie.svg" width="40" height="40">
+        <img alt="WasmMakie.jl" src="https://raw.githubusercontent.com/GroupTherapyOrg/.github/main/assets/logos/wasmmakie.svg" width="40">
       </td>
       <td valign="middle">
         <strong><a href="https://github.com/GroupTherapyOrg/WasmMakie.jl">WasmMakie.jl</a></strong>
@@ -60,7 +60,7 @@
     </tr>
     <tr>
       <td align="center" valign="middle">
-        <img alt="Snapshot.jl" src="https://raw.githubusercontent.com/GroupTherapyOrg/.github/main/assets/logos/snapshot.svg" width="40" height="40">
+        <img alt="Snapshot.jl" src="https://raw.githubusercontent.com/GroupTherapyOrg/.github/main/assets/logos/snapshot.svg" width="40">
       </td>
       <td valign="middle">
         <strong><a href="https://github.com/GroupTherapyOrg/Snapshot.jl">Snapshot.jl</a></strong>
@@ -71,7 +71,7 @@
     </tr>
     <tr>
       <td align="center" valign="middle">
-        <img alt="SpaceStation.jl" src="https://raw.githubusercontent.com/GroupTherapyOrg/SpaceStation.jl/main/frontend/img/spacestation.svg" width="40" height="40">
+        <img alt="SpaceStation.jl" src="https://raw.githubusercontent.com/GroupTherapyOrg/SpaceStation.jl/main/frontend/img/spacestation.svg" width="40">
       </td>
       <td valign="middle">
         <strong><a href="https://github.com/GroupTherapyOrg/SpaceStation.jl">SpaceStation.jl</a></strong>

@@ -204,10 +204,10 @@ All icons and org banners are generated reproducibly via [`logos/generate_logos.
 |---|---|---|
 | [`assets/logos/grouptherapy.svg`](assets/logos/grouptherapy.svg) | Organization | Four overlapping Julia-family rings (transparent) |
 | [`assets/logos/grouptherapy-banner-light.svg`](assets/logos/grouptherapy-banner-light.svg) / [`-dark.svg`](assets/logos/grouptherapy-banner-dark.svg) | Organization Banner | Wide `1200x280` banner with overlapping rings and bold wordmark |
-| [`assets/logos/wasmtarget.svg`](assets/logos/wasmtarget.svg) | `WasmTarget.jl` | Warm-paper & ink crosshair target with indigo band and coral core |
-| [`assets/logos/therapy.svg`](assets/logos/therapy.svg) | `Therapy.jl` | Tactile warm-paper tile with luminous green island, signal ripples, and lavender orb |
-| [`assets/logos/wasmmakie.svg`](assets/logos/wasmmakie.svg) | `WasmMakie.jl` | Mini warm-paper plot card with crisp L-axes, bold curves, and three glowing data dots |
-| [`assets/logos/snapshot.svg`](assets/logos/snapshot.svg) | `Snapshot.jl` | Canonical `Snapshot` stacked warm-paper cards with lavender front card and shutter dot |
+| [`assets/logos/wasmtarget.svg`](assets/logos/wasmtarget.svg) | `WasmTarget.jl` | Three clean concentric flat rings (`#FBF8F1`, indigo, coral) |
+| [`assets/logos/therapy.svg`](assets/logos/therapy.svg) | `Therapy.jl` | Simple warm-paper base, Julia-green island dome, and signal orb |
+| [`assets/logos/wasmmakie.svg`](assets/logos/wasmmakie.svg) | `WasmMakie.jl` | Clean mini warm-paper plot card with L-axes, crimson curve, and peak dot |
+| [`assets/logos/snapshot.svg`](assets/logos/snapshot.svg) | `Snapshot.jl` | Open-source `Snapshot.jl` three-square mark (`#747bd8` + `#FBF8F1`) |
 | [`SpaceStation.jl/frontend/img/spacestation.svg`](https://github.com/GroupTherapyOrg/SpaceStation.jl/blob/main/frontend/img/spacestation.svg) | `SpaceStation.jl` | Canonical three luminous Julia-family planet spheres with blue star twinkles |
 
 ### Light / Dark `<picture>` Banner Usage

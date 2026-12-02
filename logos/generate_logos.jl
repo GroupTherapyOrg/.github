@@ -62,182 +62,58 @@ function svg_grouptherapy()
 end
 
 # ---------------------------------------------------------------------------
-# 2. WasmTarget.jl — Tactile Paper-and-Ink Prism Target (Transparent)
+# 2. WasmTarget.jl — Clean 3-Ring Tactile Target (Snapshot-Level Simplicity)
 # ---------------------------------------------------------------------------
 
 function svg_wasmtarget()
     return """
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100" role="img" aria-label="WasmTarget.jl">
-  <defs>
-    <radialGradient id="wt-b" cx="0.34" cy="0.30" r="0.82">
-      <stop offset="0" stop-color="#7896ff"/>
-      <stop offset="0.55" stop-color="#4063D8"/>
-      <stop offset="1" stop-color="#223b94"/>
-    </radialGradient>
-    <radialGradient id="wt-r" cx="0.34" cy="0.30" r="0.82">
-      <stop offset="0" stop-color="#f79287"/>
-      <stop offset="0.55" stop-color="#CB3C33"/>
-      <stop offset="1" stop-color="#7e1e18"/>
-    </radialGradient>
-    <radialGradient id="wt-s" cx="0.5" cy="0.5" r="0.5">
-      <stop offset="0" stop-color="#b8ceff"/>
-      <stop offset="1" stop-color="#4063D8"/>
-    </radialGradient>
-  </defs>
-  <!-- Tactile crosshair tabs in warm paper + bold ink so they pop on light and dark -->
-  <rect x="44.5" y="5"  width="11" height="16" rx="5.5" fill="#FBF8F1" stroke="#211C16" stroke-width="4.2"/>
-  <rect x="44.5" y="79" width="11" height="16" rx="5.5" fill="#FBF8F1" stroke="#211C16" stroke-width="4.2"/>
-  <rect x="5"  y="44.5" width="16" height="11" rx="5.5" fill="#FBF8F1" stroke="#211C16" stroke-width="4.2"/>
-  <rect x="79" y="44.5" width="16" height="11" rx="5.5" fill="#FBF8F1" stroke="#211C16" stroke-width="4.2"/>
-
-  <!-- Outer warm-paper ring -->
-  <circle cx="50" cy="50" r="36" fill="#FBF8F1" stroke="#211C16" stroke-width="4.8"/>
-  <!-- Rich Julia Indigo target band -->
-  <circle cx="50" cy="50" r="26" fill="url(#wt-b)" stroke="#211C16" stroke-width="4.2"/>
-  <!-- Inner warm-paper separator -->
-  <circle cx="50" cy="50" r="16.5" fill="#FBF8F1" stroke="#211C16" stroke-width="3.6"/>
-  <!-- Luminous Julia Coral center core -->
-  <circle cx="50" cy="50" r="9.5" fill="url(#wt-r)" stroke="#211C16" stroke-width="3.0"/>
-  <!-- Specular glint -->
-  <circle cx="47.2" cy="47.2" r="2.3" fill="#FBF8F1" opacity="0.92"/>
-  <!-- Small SpaceStation-family sparkle -->
-  <path d="M84 14 L85.4 19.2 L90.6 20.6 L85.4 22 L84 27.2 L82.6 22 L77.4 20.6 L82.6 19.2 Z" fill="url(#wt-s)"/>
+  <circle cx="50" cy="50" r="37" fill="#FBF8F1" stroke="#211C16" stroke-width="5"/>
+  <circle cx="50" cy="50" r="24" fill="#4063D8" stroke="#211C16" stroke-width="5"/>
+  <circle cx="50" cy="50" r="10.5" fill="#CB3C33" stroke="#211C16" stroke-width="4.5"/>
 </svg>
 """
 end
 
 # ---------------------------------------------------------------------------
-# 3. Therapy.jl — Tactile Floating Island & Reactive Signal Spark (Transparent)
+# 3. Therapy.jl — Simple Tactile Island & Signal Orb (3 Primitives)
 # ---------------------------------------------------------------------------
 
 function svg_therapy()
     return """
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100" role="img" aria-label="Therapy.jl">
-  <defs>
-    <radialGradient id="th-g" cx="0.38" cy="0.25" r="0.85">
-      <stop offset="0" stop-color="#8fe07d"/>
-      <stop offset="0.52" stop-color="#389826"/>
-      <stop offset="1" stop-color="#1b5812"/>
-    </radialGradient>
-    <radialGradient id="th-p" cx="0.35" cy="0.30" r="0.82">
-      <stop offset="0" stop-color="#c9bff5"/>
-      <stop offset="0.55" stop-color="#8b7fd4"/>
-      <stop offset="1" stop-color="#5346a3"/>
-    </radialGradient>
-    <clipPath id="th-card-clip">
-      <rect x="13" y="15" width="74" height="72" rx="15"/>
-    </clipPath>
-  </defs>
-
-  <!-- Tactile warm-paper card base matching Snapshot's craft -->
-  <rect x="13" y="15" width="74" height="72" rx="15" fill="#FBF8F1"/>
-
-  <!-- Interior clipped cleanly to the rounded card -->
-  <g clip-path="url(#th-card-clip)">
-    <!-- Soft sky signal ripples radiating from the reactive orb -->
-    <circle cx="64" cy="35" r="18" fill="none" stroke="#8b7fd4" stroke-width="3.6" opacity="0.55"/>
-    <circle cx="64" cy="35" r="29" fill="none" stroke="#4063D8" stroke-width="3.2" opacity="0.34"/>
-
-    <!-- Subtle water/horizon band -->
-    <path d="M10 69 Q30 62 50 67 T92 64 L92 92 L10 92 Z" fill="#4063D8" opacity="0.20"/>
-
-    <!-- Luminous Julia-Green floating island wave -->
-    <path d="M10 66 C24 44, 48 44, 62 60 C72 70, 82 68, 92 62 L92 92 L10 92 Z"
-          fill="url(#th-g)" stroke="#211C16" stroke-width="4.6" stroke-linejoin="round"/>
-  </g>
-
-  <!-- Crisp outer card stroke over clipped content -->
-  <rect x="13" y="15" width="74" height="72" rx="15" fill="none" stroke="#211C16" stroke-width="5"/>
-
-  <!-- Luminous lavender signal orb perched above the island -->
-  <circle cx="64" cy="35" r="10.5" fill="url(#th-p)" stroke="#211C16" stroke-width="3.8"/>
-  <circle cx="61.0" cy="32.0" r="2.6" fill="#FBF8F1" opacity="0.92"/>
-
-  <!-- Playful 4-point signal spark -->
-  <path d="M84 9 L85.5 14.5 L91 16 L85.5 17.5 L84 23 L82.5 17.5 L77 16 L82.5 14.5 Z" fill="#8b7fd4"/>
+  <circle cx="71" cy="27" r="11.5" fill="#FBF8F1" stroke="#211C16" stroke-width="5"/>
+  <path d="M21 67 A26 26 0 0 1 73 67 Z" fill="#4aa34e" stroke="#211C16" stroke-width="5" stroke-linejoin="round"/>
+  <rect x="13" y="63" width="74" height="18" rx="9" fill="#FBF8F1" stroke="#211C16" stroke-width="5"/>
 </svg>
 """
 end
 
 # ---------------------------------------------------------------------------
-# 4. WasmMakie.jl — Tactile Mini-Plot Card with Bold Curve & Glowing Dots
+# 4. WasmMakie.jl — Simple Tactile Mini-Plot Card (4 Primitives)
 # ---------------------------------------------------------------------------
 
 function svg_wasmmakie()
     return """
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100" role="img" aria-label="WasmMakie.jl">
-  <defs>
-    <radialGradient id="wm-g" cx="0.34" cy="0.30" r="0.82">
-      <stop offset="0" stop-color="#8fe07d"/>
-      <stop offset="0.55" stop-color="#389826"/>
-      <stop offset="1" stop-color="#1a5312"/>
-    </radialGradient>
-    <radialGradient id="wm-r" cx="0.34" cy="0.30" r="0.82">
-      <stop offset="0" stop-color="#f79287"/>
-      <stop offset="0.55" stop-color="#CB3C33"/>
-      <stop offset="1" stop-color="#761a14"/>
-    </radialGradient>
-    <radialGradient id="wm-p" cx="0.34" cy="0.30" r="0.82">
-      <stop offset="0" stop-color="#d3a6e8"/>
-      <stop offset="0.55" stop-color="#9558B2"/>
-      <stop offset="1" stop-color="#4f2668"/>
-    </radialGradient>
-  </defs>
-
-  <!-- Tactile warm-paper plot card matching Snapshot's exact border craft -->
-  <rect x="11" y="13" width="78" height="74" rx="14" fill="#FBF8F1" stroke="#211C16" stroke-width="5"/>
-
-  <!-- Subtle notebook gridlines -->
-  <line x1="25" y1="36" x2="77" y2="36" stroke="#211C16" stroke-width="1.8" opacity="0.12"/>
-  <line x1="25" y1="53" x2="77" y2="53" stroke="#211C16" stroke-width="1.8" opacity="0.12"/>
-  <line x1="43" y1="25" x2="43" y2="71" stroke="#211C16" stroke-width="1.8" opacity="0.12"/>
-  <line x1="61" y1="25" x2="61" y2="71" stroke="#211C16" stroke-width="1.8" opacity="0.12"/>
-
-  <!-- Soft tinted area under the main curve -->
-  <path d="M26 65 C34 64, 37 32, 47 32 C57 32, 60 54, 75 41 L75 71 L26 71 Z"
-        fill="#4063D8" opacity="0.14"/>
-
-  <!-- Crisp L-axes -->
-  <path d="M25 26 L25 71 L77 71" fill="none" stroke="#211C16" stroke-width="4.2"
-        stroke-linecap="round" stroke-linejoin="round"/>
-
-  <!-- Secondary smooth Julia-Crimson curve -->
-  <path d="M26 67 C38 66, 48 56, 59 42 C66 34, 71 31, 76 32" fill="none"
-        stroke="#CB3C33" stroke-width="4.2" stroke-linecap="round" opacity="0.88"/>
-
-  <!-- Primary bold Julia-Indigo curve -->
-  <path d="M26 65 C34 64, 37 32, 47 32 C57 32, 60 54, 75 41" fill="none"
-        stroke="#4063D8" stroke-width="4.8" stroke-linecap="round"/>
-
-  <!-- Three crisp glowing Julia-palette data dots -->
-  <circle cx="33" cy="61" r="6.0" fill="url(#wm-g)" stroke="#211C16" stroke-width="2.8"/>
-  <circle cx="47" cy="32" r="6.4" fill="url(#wm-r)" stroke="#211C16" stroke-width="2.8"/>
-  <circle cx="72" cy="43" r="6.0" fill="url(#wm-p)" stroke="#211C16" stroke-width="2.8"/>
+  <rect x="13" y="15" width="74" height="70" rx="14" fill="#FBF8F1" stroke="#211C16" stroke-width="5"/>
+  <path d="M28 30 L28 70 L72 70" fill="none" stroke="#211C16" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M30 62 C41 61, 43 37, 54 37 C63 37, 65 50, 72 44" fill="none" stroke="#CB3C33" stroke-width="5.2" stroke-linecap="round"/>
+  <circle cx="54" cy="37" r="6.5" fill="#4063D8" stroke="#211C16" stroke-width="3.8"/>
 </svg>
 """
 end
 
 # ---------------------------------------------------------------------------
-# 5. Snapshot.jl — Exact Real Snapshot favicon.svg (Transparent)
+# 5. Snapshot.jl — Open-Source Snapshot.jl 3-Square Mark (from Snapshot.jl/docs)
 # ---------------------------------------------------------------------------
 
 function svg_snapshot()
-    canonical = "/Users/daleblack/Documents/dev/GroupTherapyOrg/snapshot/app/static/favicon.svg"
-    if isfile(canonical)
-        return read(canonical, String)
-    end
     return """
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100" role="img" aria-label="Snapshot">
-  <style>
-    .accent { fill: #8b7fd4; }
-    @media (prefers-color-scheme: dark) { .accent { fill: #9a8fcf; } }
-  </style>
-  <g transform="translate(-3 0)">
-    <rect x="18" y="15" width="50" height="50" rx="9" fill="#FBF8F1" stroke="#211C16" stroke-width="5"/>
-    <rect x="28" y="25" width="50" height="50" rx="9" fill="#FBF8F1" stroke="#211C16" stroke-width="5"/>
-    <rect class="accent" x="38" y="35" width="50" height="50" rx="9" fill="#8b7fd4" stroke="#211C16" stroke-width="5"/>
-    <circle cx="63" cy="60" r="9" fill="#FBF8F1"/>
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100" role="img" aria-label="Snapshot.jl">
+  <rect x="38" y="15" width="47" height="47" rx="12" fill="#747bd8" stroke="#211C16" stroke-width="5"/>
+  <rect x="11" y="43" width="35" height="35" rx="9" fill="#FBF8F1" stroke="#211C16" stroke-width="5"/>
+  <rect x="53" y="63" width="26" height="26" rx="8" fill="#FBF8F1" stroke="#211C16" stroke-width="5"/>
 </svg>
 """
 end
