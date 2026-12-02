@@ -6,10 +6,6 @@
   <img alt="Group Therapy: Julia to WebAssembly, Full-Stack Web Apps, Pluto Tools" src="https://raw.githubusercontent.com/GroupTherapyOrg/.github/main/assets/logos/grouptherapy-banner-light.svg" width="100%">
 </picture>
 
-<br>
-
-**Julia to WebAssembly, full-stack web apps, and Pluto notebook workspaces.**
-
 </div>
 
 <br>
