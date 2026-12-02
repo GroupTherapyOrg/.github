@@ -1,493 +1,461 @@
 #!/usr/bin/env julia
 #
-# Reproducible Japanese-gallery brand identity & logo generator for GroupTherapyOrg.
-# Inspired by the original Group Therapy avatar: deep matte obsidian / warm alabaster washi,
-# vast quiet negative space (ma), whisper-thin gossamer hairline rings in four ultra-muted
-# ink tones, and wide-tracked light-weight uppercase typography tucked in the bottom-right.
+# Reproducible brand identity & SVG mark generator for GroupTherapyOrg.
+#
+# Aesthetic benchmark: SpaceStation.jl's luminous radial-gradient planets and
+# Snapshot.jl's tactile warm-paper (#FBF8F1) + bold-ink (#211C16) icon craft.
+# Every icon uses a transparent background with crisp strokes and rich Julia-family
+# colors so it reads cleanly at 32–44px on both GitHub Light and GitHub Dark.
 #
 # Usage:
-#   julia --project=logos logos/generate_logos.jl
+#   julia logos/generate_logos.jl
+#   julia logos/generate_logos.jl --no-png
 
-using CairoMakie
-using Colors
-using GeometryBasics
-
-# ---------------------------------------------------------------------------
-# Design System Palette (matches DESIGN_SYSTEM.md)
-# ---------------------------------------------------------------------------
-
-struct Palette
-    name::Symbol
-    bg::RGBAf
-    surface::RGBAf
-    ink::RGBAf
-    ink_secondary::RGBAf
-    ink_muted::RGBAf
-    border::RGBAf
-    rule::RGBAf
-    crimson::RGBAf
-    pine::RGBAf
-    indigo::RGBAf
-    plum::RGBAf
-end
-
-hex_rgba(s::AbstractString, alpha::Real = 1.0) = RGBAf(parse(RGB, s), Float32(alpha))
-with_alpha(c::RGBAf, a::Real) = RGBAf(c.r, c.g, c.b, Float32(a))
-
-const WASHI_LIGHT = Palette(
-    :light,
-    hex_rgba("#F6F5F1"),            # Warm alabaster / Washi canvas
-    hex_rgba("#FFFFFF"),            # Elevated surface
-    hex_rgba("#1A1A18"),            # Primary sumi ink
-    hex_rgba("#5C5A52"),            # Secondary ink
-    hex_rgba("#8A877E"),            # Quiet label ink
-    hex_rgba("#1A1A18", 0.10),      # Subtle card hairline
-    hex_rgba("#1A1A18", 0.24),      # Delicate typographic underline
-    hex_rgba("#A64B4B"),            # Muted crimson
-    hex_rgba("#4E8A5E"),            # Muted pine
-    hex_rgba("#4D66A8"),            # Muted indigo
-    hex_rgba("#7C5C9E"),            # Muted plum
-)
-
-const OBSIDIAN_DARK = Palette(
-    :dark,
-    hex_rgba("#0D0D0D"),            # Deep matte obsidian canvas
-    hex_rgba("#151514"),            # Elevated surface
-    hex_rgba("#EFECE6"),            # Warm off-white ink
-    hex_rgba("#9E9B93"),            # Secondary ink
-    hex_rgba("#6E6B64"),            # Quiet label ink
-    hex_rgba("#EFECE6", 0.10),      # Subtle card hairline
-    hex_rgba("#EFECE6", 0.24),      # Delicate typographic underline
-    hex_rgba("#C45B5B"),            # Muted crimson
-    hex_rgba("#5EA370"),            # Muted pine
-    hex_rgba("#637EC4"),            # Muted indigo
-    hex_rgba("#9474B8"),            # Muted plum
-)
-
-# Resolve crisp light-weight typography (vectorized to SVG <path> by CairoMakie)
-function resolve_font(candidates::Vector{String}, fallback::String = "DejaVu Sans")
-    for name in candidates
-        try
-            ft = Makie.to_font(name)
-            if ft !== nothing && lowercase(ft.family_name) != "tex gyre heros makie"
-                return name
-            end
-        catch
-        end
-    end
-    return fallback
-end
-
-const FONT_GALLERY = resolve_font(["Avenir Book", "Hiragino Sans W3", "Helvetica Neue", "Inter", "DejaVu Sans"])
-const FONT_SUB     = resolve_font(["Helvetica Neue", "Avenir Book", "Inter", "DejaVu Sans"])
-const FONT_MONO    = resolve_font(["Menlo", "SF Mono", "DejaVu Sans Mono"])
-
-# ---------------------------------------------------------------------------
-# Pure Geometric & Typographic Helpers
-# ---------------------------------------------------------------------------
-
-function circle_pts(cx::Real, cy::Real, r::Real; n::Int = 240)
-    θs = range(0.0, 2π; length = n + 1)
-    return [Point2f(cx + r * cos(θ), cy + r * sin(θ)) for θ in θs]
-end
-
-function rounded_rect_pts(x0::Real, y0::Real, x1::Real, y1::Real, r::Real; n_corner::Int = 24)
-    r = min(r, (x1 - x0) / 2, (y1 - y0) / 2)
-    pts = Point2f[]
-    corners = [
-        (x1 - r, y1 - r, 0.0,    π / 2),
-        (x0 + r, y1 - r, π / 2,  π),
-        (x0 + r, y0 + r, π,      3π / 2),
-        (x1 - r, y0 + r, 3π / 2, 2π),
-    ]
-    for (cx, cy, a1, a2) in corners
-        for θ in range(a1, a2; length = n_corner)
-            push!(pts, Point2f(cx + r * cos(θ), cy + r * sin(θ)))
-        end
-    end
-    return pts
-end
-
-function draw_closed_line!(ax, pts::Vector{Point2f}; color, linewidth)
-    closed = vcat(pts, [pts[1]])
-    lines!(ax, closed; color = color, linewidth = linewidth, linecap = :round, joinstyle = :round)
-end
-
-function draw_ring!(ax, cx::Real, cy::Real, r::Real; color::RGBAf, linewidth::Real)
-    lines!(ax, circle_pts(cx, cy, r); color = color, linewidth = linewidth, linecap = :round)
-end
-
-# Wide-track uppercase string cleanly for gallery typography
-function track_caps(s::AbstractString; sep::AbstractString = "  ")
-    words = split(uppercase(s), " ")
-    return join([join(collect(w), sep) for w in words], "     ")
-end
-
-# Matte gallery square card + bottom-right wide-tracked uppercase label & hairline rule
-function draw_gallery_card!(ax, pal::Palette, label_lines::Vector{String}; scale::Float64 = 1.0)
-    pad = 0.016
-    card = rounded_rect_pts(-1.0 + pad, -1.0 + pad, 1.0 - pad, 1.0 - pad, 0.16; n_corner = 24)
-    poly!(ax, card; color = pal.bg, strokewidth = 0)
-    draw_closed_line!(ax, card; color = pal.border, linewidth = max(0.85, 1.0 * scale))
-
-    # Quiet wide-tracked uppercase typography tucked cleanly in bottom-right
-    x_right = 0.77
-    fs = 11.2 * scale
-    label_color = with_alpha(pal.ink, pal.name == :dark ? 0.74 : 0.76)
-
-    if length(label_lines) == 2
-        text!(ax, x_right, -0.535; text = track_caps(label_lines[1]; sep = " "),
-              font = FONT_GALLERY, fontsize = fs, color = label_color, align = (:right, :center))
-        text!(ax, x_right, -0.665; text = track_caps(label_lines[2]; sep = " "),
-              font = FONT_GALLERY, fontsize = fs, color = label_color, align = (:right, :center))
-    else
-        text!(ax, x_right, -0.655; text = track_caps(label_lines[1]; sep = " "),
-              font = FONT_GALLERY, fontsize = fs, color = label_color, align = (:right, :center))
-    end
-
-    # Single delicate hairline underline tucked beneath right edge
-    lines!(
-        ax,
-        [Point2f(0.45, -0.765), Point2f(x_right, -0.765)];
-        color = pal.rule,
-        linewidth = max(0.75, 0.9 * scale),
-        linecap = :round,
-    )
-end
-
-# ---------------------------------------------------------------------------
-# 1. GroupTherapy — 4 Gossamer Offset Overlapping Hairline Rings
-# ---------------------------------------------------------------------------
-
-function draw_grouptherapy_motif!(ax, pal::Palette; cx::Real = -0.16, cy::Real = 0.19,
-                                  r::Real = 0.45, lw::Real = 1.65)
-    a = pal.name == :dark ? 0.74 : 0.76
-    dx, dy = 0.052 * (r / 0.45), 0.050 * (r / 0.45)
-
-    # Four subtle compass offsets matching the poetic rhythm of the original avatar
-    draw_ring!(ax, cx - dx,       cy - 0.85 * dy, r; color = with_alpha(pal.pine,    a), linewidth = lw)
-    draw_ring!(ax, cx + 0.85 * dx, cy - dy,       r; color = with_alpha(pal.indigo,  a), linewidth = lw)
-    draw_ring!(ax, cx + dx,       cy + 0.85 * dy, r; color = with_alpha(pal.plum,    a), linewidth = lw)
-    draw_ring!(ax, cx - 0.75 * dx, cy + dy,       r; color = with_alpha(pal.crimson, a), linewidth = lw)
-end
-
-function draw_grouptherapy!(ax, pal::Palette; scale::Float64 = 1.0)
-    draw_gallery_card!(ax, pal, ["GROUP", "THERAPY"]; scale = scale)
-    draw_grouptherapy_motif!(ax, pal; lw = max(1.15, 1.65 * scale))
-end
-
-# ---------------------------------------------------------------------------
-# 2. WasmTarget — Concentric Whisper-Thin Rings + 2 Delicate Orthogonal Crosshairs
-# ---------------------------------------------------------------------------
-
-function draw_wasmtarget!(ax, pal::Palette; scale::Float64 = 1.0)
-    draw_gallery_card!(ax, pal, ["WASM", "TARGET"]; scale = scale)
-
-    cx, cy = -0.16, 0.19
-    lw = max(1.10, 1.55 * scale)
-    a_hi = pal.name == :dark ? 0.78 : 0.78
-    a_lo = pal.name == :dark ? 0.62 : 0.64
-
-    # Four quiet concentric hairline rings (no filled bullseye)
-    draw_ring!(ax, cx, cy, 0.47; color = with_alpha(pal.indigo,  a_hi), linewidth = lw)
-    draw_ring!(ax, cx, cy, 0.35; color = with_alpha(pal.plum,    a_lo), linewidth = lw)
-    draw_ring!(ax, cx, cy, 0.23; color = with_alpha(pal.pine,    a_lo), linewidth = lw)
-    draw_ring!(ax, cx, cy, 0.11; color = with_alpha(pal.crimson, a_hi), linewidth = lw)
-
-    # Delicate orthogonal crosshair ticks along horizontal & vertical axes
-    tick_color = with_alpha(pal.ink, pal.name == :dark ? 0.42 : 0.40)
-    tick_lw = max(0.9, 1.25 * scale)
-    for (x1, y1, x2, y2) in (
-        (cx - 0.56, cy, cx - 0.39, cy),
-        (cx + 0.39, cy, cx + 0.56, cy),
-        (cx, cy - 0.56, cx, cy - 0.39),
-        (cx, cy + 0.39, cx, cy + 0.56),
-    )
-        lines!(ax, [Point2f(x1, y1), Point2f(x2, y2)];
-               color = tick_color, linewidth = tick_lw, linecap = :round)
-    end
-end
-
-# ---------------------------------------------------------------------------
-# 3. Therapy — Quiet Eccentric Ripple Rings Expanding from an Offset Focus
-# ---------------------------------------------------------------------------
-
-function draw_therapy!(ax, pal::Palette; scale::Float64 = 1.0)
-    draw_gallery_card!(ax, pal, ["THERAPY"]; scale = scale)
-
-    lw = max(1.10, 1.55 * scale)
-
-    # Nested hairline circles expanding gently along a calm upper-left -> lower-right axis
-    ripples = [
-        (-0.34, 0.36, 0.14, pal.pine,    0.82),
-        (-0.27, 0.30, 0.25, pal.indigo,  0.72),
-        (-0.20, 0.24, 0.36, pal.plum,    0.64),
-        (-0.13, 0.18, 0.47, pal.crimson, 0.54),
-    ]
-    for (rx, ry, rad, col, alpha) in ripples
-        draw_ring!(ax, rx, ry, rad; color = with_alpha(col, alpha), linewidth = lw)
-    end
-end
-
-# ---------------------------------------------------------------------------
-# 4. WasmMakie — Hairline L-Axes + Muted Spectral Gaussian Curves (No Outer Ring)
-# ---------------------------------------------------------------------------
-
-function draw_wasmmakie!(ax, pal::Palette; scale::Float64 = 1.0)
-    draw_gallery_card!(ax, pal, ["WASM", "MAKIE"]; scale = scale)
-
-    # Open architectural plot frame positioned in the upper-left quiet space
-    x0, x1 = -0.62, 0.34
-    y0, y1 = -0.22, 0.64
-    w = x1 - x0
-    h = y1 - y0
-
-    axis_color = with_alpha(pal.ink, pal.name == :dark ? 0.54 : 0.48)
-    tick_color = with_alpha(pal.ink, pal.name == :dark ? 0.44 : 0.40)
-    axis_lw = max(1.0, 1.35 * scale)
-    tick_lw = max(0.85, 1.15 * scale)
-    curve_lw = max(1.10, 1.55 * scale)
-
-    # Delicate L-axes (clean y and x axes)
-    lines!(
-        ax,
-        [Point2f(x0, y1), Point2f(x0, y0), Point2f(x1, y0)];
-        color = axis_color,
-        linewidth = axis_lw,
-        linecap = :round,
-        joinstyle = :miter,
-    )
-
-    # Subtle outward hairline ticks
-    tlen = 0.042
-    for frac in (0.28, 0.58, 0.88)
-        ty = y0 + frac * h
-        lines!(ax, [Point2f(x0 - tlen, ty), Point2f(x0, ty)];
-               color = tick_color, linewidth = tick_lw, linecap = :round)
-        tx = x0 + frac * w
-        lines!(ax, [Point2f(tx, y0 - tlen), Point2f(tx, y0)];
-               color = tick_color, linewidth = tick_lw, linecap = :round)
-    end
-
-    # Three graceful muted-spectral Gaussian / harmonic curves floating cleanly above the axis
-    y_base = y0 + 0.06 * h
-    amp_max = 0.78 * h
-    curves = [
-        # (color, center μ, width σ, relative height, alpha)
-        (pal.indigo,  0.40, 0.145, 0.96, pal.name == :dark ? 0.84 : 0.82),
-        (pal.crimson, 0.63, 0.160, 0.70, pal.name == :dark ? 0.78 : 0.76),
-        (pal.pine,    0.29, 0.185, 0.46, pal.name == :dark ? 0.72 : 0.70),
-    ]
-    ts = range(0.03, 0.97; length = 220)
-    for (col, μ, σ, rel_h, alpha) in curves
-        xs = Float32[x0 + t * w for t in ts]
-        ys = Float32[y_base + rel_h * amp_max * exp(-0.5 * ((t - μ) / σ)^2) for t in ts]
-        lines!(ax, xs, ys; color = with_alpha(col, alpha), linewidth = curve_lw, linecap = :round)
-    end
-end
-
-# ---------------------------------------------------------------------------
-# 5. Snapshot — Stepped Hairline Frame Stack + Aperture Ring (Blended Existing Logo)
-# ---------------------------------------------------------------------------
-
-function draw_snapshot!(ax, pal::Palette; scale::Float64 = 1.0)
-    draw_gallery_card!(ax, pal, ["SNAPSHOT"]; scale = scale)
-
-    # Blend Snapshot's existing 3-stepped-frame + aperture-dot icon into our gallery hairlines
-    cx, cy = -0.16, 0.19
-    s = 0.60                  # square frame side length
-    half = s / 2
-    r_corner = 0.072          # crisp architectural rounded corner
-    step = 0.125              # diagonal cascade offset (upper-left -> lower-right)
-    lw = max(1.10, 1.55 * scale)
-
-    frames = [
-        # Back-to-front stepped frames (opaque card-bg fill preserves clean Snapshot layering)
-        (cx - step, cy + step, pal.indigo,  pal.name == :dark ? 0.58 : 0.56, 0.0),
-        (cx,        cy,        pal.pine,    pal.name == :dark ? 0.66 : 0.64, 0.0),
-        (cx + step, cy - step, pal.plum,    pal.name == :dark ? 0.86 : 0.84, pal.name == :dark ? 0.10 : 0.07),
-    ]
-
-    for (fx, fy, col, stroke_alpha, wash_alpha) in frames
-        pts = rounded_rect_pts(fx - half, fy - half, fx + half, fy + half, r_corner; n_corner = 18)
-        poly!(ax, pts; color = pal.bg, strokewidth = 0)
-        if wash_alpha > 0.0
-            poly!(ax, pts; color = with_alpha(col, wash_alpha), strokewidth = 0)
-        end
-        draw_closed_line!(ax, pts; color = with_alpha(col, stroke_alpha), linewidth = lw)
-    end
-
-    # Centered gossamer aperture ring inside the front frame (echoing Snapshot's center circle)
-    front_x = cx + step
-    front_y = cy - step
-    draw_ring!(
-        ax, front_x, front_y, 0.112;
-        color = with_alpha(pal.crimson, pal.name == :dark ? 0.82 : 0.80),
-        linewidth = max(1.05, 1.45 * scale),
-    )
-end
-
-# ---------------------------------------------------------------------------
-# Export Helpers
-# ---------------------------------------------------------------------------
-
-const MARKS = [
-    ("grouptherapy", "GroupTherapyOrg", draw_grouptherapy!),
-    ("wasmtarget",   "WasmTarget.jl",   draw_wasmtarget!),
-    ("therapy",      "Therapy.jl",      draw_therapy!),
-    ("wasmmakie",    "WasmMakie.jl",    draw_wasmmakie!),
-    ("snapshot",     "Snapshot.jl",     draw_snapshot!),
+const CHROME_CANDIDATES = [
+    "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+    "/Applications/Chromium.app/Contents/MacOS/Chromium",
+    "google-chrome",
+    "chromium",
 ]
 
-function render_mark(draw_fn, pal::Palette, out_base::AbstractString; size_pt::Int = 256)
-    fig = Figure(size = (size_pt, size_pt), figure_padding = 0, backgroundcolor = :transparent)
-    ax = Axis(fig[1, 1]; aspect = DataAspect(), backgroundcolor = :transparent)
-    limits!(ax, -1.0, 1.0, -1.0, 1.0)
-    hidedecorations!(ax)
-    hidespines!(ax)
-
-    draw_fn(ax, pal; scale = size_pt / 256.0)
-
-    save("$(out_base).svg", fig)
-    save("$(out_base).png", fig; px_per_unit = 4)
-end
-
-# ---------------------------------------------------------------------------
-# Hero Organization Banner (1200 x 300 pt — Gallery Poster Minimalism)
-# ---------------------------------------------------------------------------
-
-function render_banner(pal::Palette, out_base::AbstractString)
-    W, H = 1200, 300
-    fig = Figure(size = (W, H), figure_padding = 0, backgroundcolor = :transparent)
-
-    ax = Axis(fig[1, 1]; backgroundcolor = :transparent)
-    limits!(ax, 0.0, Float64(W), 0.0, Float64(H))
-    hidedecorations!(ax)
-    hidespines!(ax)
-
-    # Matte gallery poster surface
-    pad = 4.0
-    card = rounded_rect_pts(pad, pad, W - pad, H - pad, 16.0; n_corner = 24)
-    poly!(ax, card; color = pal.bg, strokewidth = 0)
-    draw_closed_line!(ax, card; color = pal.border, linewidth = 1.2)
-
-    # Four gossamer offset rings floating gracefully in the left quiet space
-    draw_grouptherapy_motif!(ax, pal; cx = 186.0, cy = 152.0, r = 90.0, lw = 1.75)
-
-    # Vast quiet ma across the center, opening to right-aligned gallery typography
-    x_right = 1114.0
-    text!(
-        ax, x_right, 174.0;
-        text = track_caps("GROUP THERAPY"; sep = "  "),
-        font = FONT_GALLERY,
-        fontsize = 30.0,
-        color = with_alpha(pal.ink, pal.name == :dark ? 0.90 : 0.88),
-        align = (:right, :center),
-    )
-
-    # Single delicate hairline rule aligned flush with the title measure
-    lines!(
-        ax,
-        [Point2f(672.0, 138.0), Point2f(x_right, 138.0)];
-        color = pal.rule,
-        linewidth = 1.0,
-        linecap = :round,
-    )
-
-    # Plain-English subtitle tucked cleanly underneath
-    text!(
-        ax, x_right, 108.0;
-        text = "JULIA TO WEBASSEMBLY   ·   FULL-STACK WEB APPS   ·   PLUTO TOOLS",
-        font = FONT_SUB,
-        fontsize = 11.8,
-        color = pal.ink_secondary,
-        align = (:right, :center),
-    )
-
-    save("$(out_base).svg", fig)
-    save("$(out_base).png", fig; px_per_unit = 4)
-end
-
-# ---------------------------------------------------------------------------
-# Visual QA Contact Sheet (All 5 Marks on Light Washi & Dark Obsidian)
-# ---------------------------------------------------------------------------
-
-function render_contact_sheet(out_path::AbstractString)
-    W, H = 1360, 780
-    light_mat = hex_rgba("#EAE8E1")
-    dark_mat  = hex_rgba("#050505")
-
-    fig = Figure(size = (W, H), figure_padding = 0, backgroundcolor = light_mat)
-    ax = Axis(fig[1, 1]; backgroundcolor = light_mat)
-    limits!(ax, 0.0, Float64(W), 0.0, Float64(H))
-    hidedecorations!(ax)
-    hidespines!(ax)
-
-    # Top half: Light Washi matting (y: 356..780), Bottom half: Dark Obsidian matting (y: 0..356)
-    poly!(ax, [Point2f(0, 0), Point2f(W, 0), Point2f(W, 356), Point2f(0, 356)];
-          color = dark_mat, strokewidth = 0)
-    lines!(ax, [Point2f(0, 356), Point2f(W, 356)]; color = hex_rgba("#1A1A18", 0.14), linewidth = 1.0)
-
-    # Quiet exhibition header
-    text!(ax, 54.0, 728.0; text = track_caps("GROUP THERAPY"; sep = " "),
-          font = FONT_GALLERY, fontsize = 17.0, color = WASHI_LIGHT.ink, align = (:left, :center))
-    lines!(ax, [Point2f(284.0, 716.0), Point2f(284.0, 740.0)];
-           color = WASHI_LIGHT.rule, linewidth = 1.0, linecap = :round)
-    text!(ax, 306.0, 728.0; text = "Gallery Mark System  ·  Pure Julia + CairoMakie",
-          font = FONT_SUB, fontsize = 13.5, color = WASHI_LIGHT.ink_secondary, align = (:left, :center))
-
-    # Muted ink legend (top-right, whisper-thin open rings instead of chunky filled dots!)
-    swatches = [
-        ("Crimson", WASHI_LIGHT.crimson),
-        ("Pine",    WASHI_LIGHT.pine),
-        ("Indigo",  WASHI_LIGHT.indigo),
-        ("Plum",    WASHI_LIGHT.plum),
-    ]
-    for (i, (lbl, col)) in enumerate(swatches)
-        sx = W - 436.0 + (i - 1) * 102.0
-        draw_ring!(ax, sx, 728.0, 6.5; color = with_alpha(col, 0.85), linewidth = 1.5)
-        text!(ax, sx + 14.0, 728.0; text = lbl, font = FONT_SUB, fontsize = 12.5,
-              color = WASHI_LIGHT.ink_secondary, align = (:left, :center))
-    end
-
-    # Section kickers
-    text!(ax, 54.0, 668.0; text = "LIGHT  ·  ALABASTER WASHI (#F6F5F1)",
-          font = FONT_MONO, fontsize = 10.5, color = WASHI_LIGHT.ink_muted, align = (:left, :center))
-    text!(ax, 54.0, 318.0; text = "DARK  ·  MATTE OBSIDIAN (#0D0D0D)",
-          font = FONT_MONO, fontsize = 10.5, color = OBSIDIAN_DARK.ink_muted, align = (:left, :center))
-
-    # 5 gallery square tiles in each row
-    margin_x = 54.0
-    gap = 28.0
-    n_marks = length(MARKS)
-    tile = (W - 2 * margin_x - (n_marks - 1) * gap) / n_marks  # ~228pt square!
-
-    for (row_pal, tile_y, label_y) in (
-        (WASHI_LIGHT,   414.0, 390.0),
-        (OBSIDIAN_DARK,  64.0,  40.0),
-    )
-        for (i, (slug, label, draw_fn)) in enumerate(MARKS)
-            x0 = margin_x + (i - 1) * (tile + gap)
-            cx = x0 + tile / 2
-
-            ax_tile = Axis(
-                fig;
-                bbox = BBox(x0, x0 + tile, tile_y, tile_y + tile),
-                aspect = DataAspect(),
-                backgroundcolor = :transparent,
-            )
-            limits!(ax_tile, -1.0, 1.0, -1.0, 1.0)
-            hidedecorations!(ax_tile)
-            hidespines!(ax_tile)
-            draw_fn(ax_tile, row_pal; scale = tile / 256.0)
-
-            text!(ax, cx, label_y; text = "$(label)  ·  $(slug)",
-                  font = FONT_MONO, fontsize = 10.5,
-                  color = row_pal.ink_muted, align = (:center, :center))
+function find_chrome()
+    for c in CHROME_CANDIDATES
+        if isfile(c) || Sys.which(c) !== nothing
+            return c
         end
     end
+    return nothing
+end
 
-    save(out_path, fig; px_per_unit = 2)
+# ---------------------------------------------------------------------------
+# 1. GroupTherapyOrg — Four Crisp Overlapping Julia-Family Rings (Transparent)
+# ---------------------------------------------------------------------------
+
+function svg_grouptherapy()
+    return """
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100" role="img" aria-label="Group Therapy">
+  <defs>
+    <linearGradient id="gt-r" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#e3564c"/>
+      <stop offset="1" stop-color="#b82c24"/>
+    </linearGradient>
+    <linearGradient id="gt-g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#52b83e"/>
+      <stop offset="1" stop-color="#287a1a"/>
+    </linearGradient>
+    <linearGradient id="gt-b" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#5c7ef2"/>
+      <stop offset="1" stop-color="#3150bd"/>
+    </linearGradient>
+    <linearGradient id="gt-p" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ab76cc"/>
+      <stop offset="1" stop-color="#7c429e"/>
+    </linearGradient>
+  </defs>
+  <!-- Four confident offset rings, readable on both light and dark backgrounds -->
+  <circle cx="44.5" cy="54.0" r="31" fill="none" stroke="url(#gt-g)" stroke-width="5.2"/>
+  <circle cx="54.5" cy="55.0" r="31" fill="none" stroke="url(#gt-b)" stroke-width="5.2"/>
+  <circle cx="55.5" cy="45.5" r="31" fill="none" stroke="url(#gt-p)" stroke-width="5.2"/>
+  <circle cx="45.5" cy="44.5" r="31" fill="none" stroke="url(#gt-r)" stroke-width="5.2"/>
+</svg>
+"""
+end
+
+# ---------------------------------------------------------------------------
+# 2. WasmTarget.jl — Tactile Paper-and-Ink Prism Target (Transparent)
+# ---------------------------------------------------------------------------
+
+function svg_wasmtarget()
+    return """
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100" role="img" aria-label="WasmTarget.jl">
+  <defs>
+    <radialGradient id="wt-b" cx="0.34" cy="0.30" r="0.82">
+      <stop offset="0" stop-color="#7896ff"/>
+      <stop offset="0.55" stop-color="#4063D8"/>
+      <stop offset="1" stop-color="#223b94"/>
+    </radialGradient>
+    <radialGradient id="wt-r" cx="0.34" cy="0.30" r="0.82">
+      <stop offset="0" stop-color="#f79287"/>
+      <stop offset="0.55" stop-color="#CB3C33"/>
+      <stop offset="1" stop-color="#7e1e18"/>
+    </radialGradient>
+    <radialGradient id="wt-s" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#b8ceff"/>
+      <stop offset="1" stop-color="#4063D8"/>
+    </radialGradient>
+  </defs>
+  <!-- Tactile crosshair tabs in warm paper + bold ink so they pop on light and dark -->
+  <rect x="44.5" y="5"  width="11" height="16" rx="5.5" fill="#FBF8F1" stroke="#211C16" stroke-width="4.2"/>
+  <rect x="44.5" y="79" width="11" height="16" rx="5.5" fill="#FBF8F1" stroke="#211C16" stroke-width="4.2"/>
+  <rect x="5"  y="44.5" width="16" height="11" rx="5.5" fill="#FBF8F1" stroke="#211C16" stroke-width="4.2"/>
+  <rect x="79" y="44.5" width="16" height="11" rx="5.5" fill="#FBF8F1" stroke="#211C16" stroke-width="4.2"/>
+
+  <!-- Outer warm-paper ring -->
+  <circle cx="50" cy="50" r="36" fill="#FBF8F1" stroke="#211C16" stroke-width="4.8"/>
+  <!-- Rich Julia Indigo target band -->
+  <circle cx="50" cy="50" r="26" fill="url(#wt-b)" stroke="#211C16" stroke-width="4.2"/>
+  <!-- Inner warm-paper separator -->
+  <circle cx="50" cy="50" r="16.5" fill="#FBF8F1" stroke="#211C16" stroke-width="3.6"/>
+  <!-- Luminous Julia Coral center core -->
+  <circle cx="50" cy="50" r="9.5" fill="url(#wt-r)" stroke="#211C16" stroke-width="3.0"/>
+  <!-- Specular glint -->
+  <circle cx="47.2" cy="47.2" r="2.3" fill="#FBF8F1" opacity="0.92"/>
+  <!-- Small SpaceStation-family sparkle -->
+  <path d="M84 14 L85.4 19.2 L90.6 20.6 L85.4 22 L84 27.2 L82.6 22 L77.4 20.6 L82.6 19.2 Z" fill="url(#wt-s)"/>
+</svg>
+"""
+end
+
+# ---------------------------------------------------------------------------
+# 3. Therapy.jl — Tactile Floating Island & Reactive Signal Spark (Transparent)
+# ---------------------------------------------------------------------------
+
+function svg_therapy()
+    return """
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100" role="img" aria-label="Therapy.jl">
+  <defs>
+    <radialGradient id="th-g" cx="0.38" cy="0.25" r="0.85">
+      <stop offset="0" stop-color="#8fe07d"/>
+      <stop offset="0.52" stop-color="#389826"/>
+      <stop offset="1" stop-color="#1b5812"/>
+    </radialGradient>
+    <radialGradient id="th-p" cx="0.35" cy="0.30" r="0.82">
+      <stop offset="0" stop-color="#c9bff5"/>
+      <stop offset="0.55" stop-color="#8b7fd4"/>
+      <stop offset="1" stop-color="#5346a3"/>
+    </radialGradient>
+    <clipPath id="th-card-clip">
+      <rect x="13" y="15" width="74" height="72" rx="15"/>
+    </clipPath>
+  </defs>
+
+  <!-- Tactile warm-paper card base matching Snapshot's craft -->
+  <rect x="13" y="15" width="74" height="72" rx="15" fill="#FBF8F1"/>
+
+  <!-- Interior clipped cleanly to the rounded card -->
+  <g clip-path="url(#th-card-clip)">
+    <!-- Soft sky signal ripples radiating from the reactive orb -->
+    <circle cx="64" cy="35" r="18" fill="none" stroke="#8b7fd4" stroke-width="3.6" opacity="0.55"/>
+    <circle cx="64" cy="35" r="29" fill="none" stroke="#4063D8" stroke-width="3.2" opacity="0.34"/>
+
+    <!-- Subtle water/horizon band -->
+    <path d="M10 69 Q30 62 50 67 T92 64 L92 92 L10 92 Z" fill="#4063D8" opacity="0.20"/>
+
+    <!-- Luminous Julia-Green floating island wave -->
+    <path d="M10 66 C24 44, 48 44, 62 60 C72 70, 82 68, 92 62 L92 92 L10 92 Z"
+          fill="url(#th-g)" stroke="#211C16" stroke-width="4.6" stroke-linejoin="round"/>
+  </g>
+
+  <!-- Crisp outer card stroke over clipped content -->
+  <rect x="13" y="15" width="74" height="72" rx="15" fill="none" stroke="#211C16" stroke-width="5"/>
+
+  <!-- Luminous lavender signal orb perched above the island -->
+  <circle cx="64" cy="35" r="10.5" fill="url(#th-p)" stroke="#211C16" stroke-width="3.8"/>
+  <circle cx="61.0" cy="32.0" r="2.6" fill="#FBF8F1" opacity="0.92"/>
+
+  <!-- Playful 4-point signal spark -->
+  <path d="M84 9 L85.5 14.5 L91 16 L85.5 17.5 L84 23 L82.5 17.5 L77 16 L82.5 14.5 Z" fill="#8b7fd4"/>
+</svg>
+"""
+end
+
+# ---------------------------------------------------------------------------
+# 4. WasmMakie.jl — Tactile Mini-Plot Card with Bold Curve & Glowing Dots
+# ---------------------------------------------------------------------------
+
+function svg_wasmmakie()
+    return """
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100" role="img" aria-label="WasmMakie.jl">
+  <defs>
+    <radialGradient id="wm-g" cx="0.34" cy="0.30" r="0.82">
+      <stop offset="0" stop-color="#8fe07d"/>
+      <stop offset="0.55" stop-color="#389826"/>
+      <stop offset="1" stop-color="#1a5312"/>
+    </radialGradient>
+    <radialGradient id="wm-r" cx="0.34" cy="0.30" r="0.82">
+      <stop offset="0" stop-color="#f79287"/>
+      <stop offset="0.55" stop-color="#CB3C33"/>
+      <stop offset="1" stop-color="#761a14"/>
+    </radialGradient>
+    <radialGradient id="wm-p" cx="0.34" cy="0.30" r="0.82">
+      <stop offset="0" stop-color="#d3a6e8"/>
+      <stop offset="0.55" stop-color="#9558B2"/>
+      <stop offset="1" stop-color="#4f2668"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Tactile warm-paper plot card matching Snapshot's exact border craft -->
+  <rect x="11" y="13" width="78" height="74" rx="14" fill="#FBF8F1" stroke="#211C16" stroke-width="5"/>
+
+  <!-- Subtle notebook gridlines -->
+  <line x1="25" y1="36" x2="77" y2="36" stroke="#211C16" stroke-width="1.8" opacity="0.12"/>
+  <line x1="25" y1="53" x2="77" y2="53" stroke="#211C16" stroke-width="1.8" opacity="0.12"/>
+  <line x1="43" y1="25" x2="43" y2="71" stroke="#211C16" stroke-width="1.8" opacity="0.12"/>
+  <line x1="61" y1="25" x2="61" y2="71" stroke="#211C16" stroke-width="1.8" opacity="0.12"/>
+
+  <!-- Soft tinted area under the main curve -->
+  <path d="M26 65 C34 64, 37 32, 47 32 C57 32, 60 54, 75 41 L75 71 L26 71 Z"
+        fill="#4063D8" opacity="0.14"/>
+
+  <!-- Crisp L-axes -->
+  <path d="M25 26 L25 71 L77 71" fill="none" stroke="#211C16" stroke-width="4.2"
+        stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Secondary smooth Julia-Crimson curve -->
+  <path d="M26 67 C38 66, 48 56, 59 42 C66 34, 71 31, 76 32" fill="none"
+        stroke="#CB3C33" stroke-width="4.2" stroke-linecap="round" opacity="0.88"/>
+
+  <!-- Primary bold Julia-Indigo curve -->
+  <path d="M26 65 C34 64, 37 32, 47 32 C57 32, 60 54, 75 41" fill="none"
+        stroke="#4063D8" stroke-width="4.8" stroke-linecap="round"/>
+
+  <!-- Three crisp glowing Julia-palette data dots -->
+  <circle cx="33" cy="61" r="6.0" fill="url(#wm-g)" stroke="#211C16" stroke-width="2.8"/>
+  <circle cx="47" cy="32" r="6.4" fill="url(#wm-r)" stroke="#211C16" stroke-width="2.8"/>
+  <circle cx="72" cy="43" r="6.0" fill="url(#wm-p)" stroke="#211C16" stroke-width="2.8"/>
+</svg>
+"""
+end
+
+# ---------------------------------------------------------------------------
+# 5. Snapshot.jl — Exact Real Snapshot favicon.svg (Transparent)
+# ---------------------------------------------------------------------------
+
+function svg_snapshot()
+    canonical = "/Users/daleblack/Documents/dev/GroupTherapyOrg/snapshot/app/static/favicon.svg"
+    if isfile(canonical)
+        return read(canonical, String)
+    end
+    return """
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100" role="img" aria-label="Snapshot">
+  <style>
+    .accent { fill: #8b7fd4; }
+    @media (prefers-color-scheme: dark) { .accent { fill: #9a8fcf; } }
+  </style>
+  <g transform="translate(-3 0)">
+    <rect x="18" y="15" width="50" height="50" rx="9" fill="#FBF8F1" stroke="#211C16" stroke-width="5"/>
+    <rect x="28" y="25" width="50" height="50" rx="9" fill="#FBF8F1" stroke="#211C16" stroke-width="5"/>
+    <rect class="accent" x="38" y="35" width="50" height="50" rx="9" fill="#8b7fd4" stroke="#211C16" stroke-width="5"/>
+    <circle cx="63" cy="60" r="9" fill="#FBF8F1"/>
+  </g>
+</svg>
+"""
+end
+
+# ---------------------------------------------------------------------------
+# 6. Organization Hero Banners (1200 x 280, Light & Dark)
+# ---------------------------------------------------------------------------
+
+function svg_banner(theme::Symbol)
+    is_dark = (theme == :dark)
+    bg      = is_dark ? "#0e0e0d" : "#f8f7f4"
+    border  = is_dark ? "rgba(239,236,230,0.12)" : "rgba(26,26,24,0.10)"
+    title   = is_dark ? "#f3f1ec" : "#1a1a18"
+    sub     = is_dark ? "#a9a69d" : "#4f4d46"
+    rule    = is_dark ? "rgba(239,236,230,0.18)" : "rgba(26,26,24,0.16)"
+    r_col   = is_dark ? "#e35b52" : "#cb3c33"
+    g_col   = is_dark ? "#54bd42" : "#389826"
+    b_col   = is_dark ? "#6688f5" : "#4063d8"
+    p_col   = is_dark ? "#b07bd1" : "#9558b2"
+
+    return """
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 280" width="1200" height="280" role="img" aria-label="Group Therapy: Julia to WebAssembly, Full-Stack Web Apps, Pluto Tools">
+  <rect x="1" y="1" width="1198" height="278" rx="6" fill="$(bg)" stroke="$(border)" stroke-width="1.5"/>
+
+  <!-- Crisp, high-readability Group Therapy overlapping-rings emblem -->
+  <g transform="translate(88, 52) scale(1.76)">
+    <circle cx="44.5" cy="54.0" r="31" fill="none" stroke="$(g_col)" stroke-width="3.6"/>
+    <circle cx="54.5" cy="55.0" r="31" fill="none" stroke="$(b_col)" stroke-width="3.6"/>
+    <circle cx="55.5" cy="45.5" r="31" fill="none" stroke="$(p_col)" stroke-width="3.6"/>
+    <circle cx="45.5" cy="44.5" r="31" fill="none" stroke="$(r_col)" stroke-width="3.6"/>
+  </g>
+
+  <!-- Clean bold typography with generous breathing room -->
+  <text x="348" y="128"
+        font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif"
+        font-size="56" font-weight="650" letter-spacing="-0.025em"
+        fill="$(title)">Group Therapy</text>
+
+  <line x1="348" y1="154" x2="896" y2="154" stroke="$(rule)" stroke-width="1.2"/>
+
+  <text x="348" y="188"
+        font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif"
+        font-size="19.5" font-weight="500" letter-spacing="0.01em"
+        fill="$(sub)">Julia to WebAssembly  ·  Full-Stack Web Apps  ·  Pluto Tools</text>
+</svg>
+"""
+end
+
+# ---------------------------------------------------------------------------
+# Headless Chrome Rasterizer (Banners + GitHub Light & Dark Contact Sheet)
+# ---------------------------------------------------------------------------
+
+function rasterize_html(chrome::String, html::String, out_png::String, w::Int, h::Int)
+    mktempdir() do tmp
+        html_path = joinpath(tmp, "preview.html")
+        write(html_path, html)
+        cmd = Cmd([
+            chrome,
+            "--headless=new",
+            "--disable-gpu",
+            "--hide-scrollbars",
+            "--force-device-scale-factor=2",
+            "--window-size=$(w),$(h)",
+            "--screenshot=$(out_png)",
+            "file://$(html_path)",
+        ])
+        run(pipeline(cmd, stdout = devnull, stderr = devnull))
+    end
+end
+
+function render_contact_sheet(chrome::String, out_dir::String)
+    spacestation_path = "/Users/daleblack/Documents/dev/GroupTherapyOrg/SpaceStation.jl/frontend/img/spacestation.svg"
+    spacestation_svg  = isfile(spacestation_path) ? read(spacestation_path, String) : ""
+
+    marks = [
+        ("GroupTherapyOrg", "grouptherapy.svg", read(joinpath(out_dir, "grouptherapy.svg"), String)),
+        ("WasmTarget.jl",   "wasmtarget.svg",   read(joinpath(out_dir, "wasmtarget.svg"), String)),
+        ("Therapy.jl",      "therapy.svg",      read(joinpath(out_dir, "therapy.svg"), String)),
+        ("WasmMakie.jl",    "wasmmakie.svg",    read(joinpath(out_dir, "wasmmakie.svg"), String)),
+        ("Snapshot.jl",     "snapshot.svg",     read(joinpath(out_dir, "snapshot.svg"), String)),
+        ("SpaceStation.jl", "spacestation.svg", spacestation_svg),
+    ]
+
+    function row_cards(mode::String)
+        buf = IOBuffer()
+        for (idx, (name, file, raw_svg)) in enumerate(marks)
+            # Namespace gradient/clip IDs per mode+card so inline SVGs never collide
+            ns = "$(mode)$(idx)_"
+            svg = replace(raw_svg, r"<\?xml[^>]*\?>" => "")
+            svg = replace(svg, r"id=\"([^\"]+)\"" => SubstitutionString("id=\"$(ns)\\1\""))
+            svg = replace(svg, r"url\(#([^\)]+)\)" => SubstitutionString("url(#$(ns)\\1)"))
+            println(buf, """
+            <div class="card">
+              <div class="sizes">
+                <div class="lg">$(svg)</div>
+                <div class="sm">$(svg)</div>
+              </div>
+              <div class="label">$(name)</div>
+              <div class="sub">$(file)</div>
+            </div>
+            """)
+        end
+        return String(take!(buf))
+    end
+
+    banner_light = read(joinpath(out_dir, "grouptherapy-banner-light.svg"), String)
+    banner_dark  = read(joinpath(out_dir, "grouptherapy-banner-dark.svg"), String)
+
+    html = """
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    width: 1400px;
+    font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .panel {
+    padding: 30px 44px 36px;
+  }
+  .light {
+    background: #ffffff;
+    color: #1a1a18;
+    border-bottom: 1px solid #d8d6ce;
+  }
+  .dark {
+    background: #0d1117;
+    color: #efece6;
+  }
+  .kicker {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    opacity: 0.58;
+    margin-bottom: 16px;
+  }
+  .banner-wrap {
+    margin-bottom: 24px;
+  }
+  .banner-wrap svg {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 16px;
+  }
+  .card {
+    border-radius: 6px;
+    padding: 18px 14px 14px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+  .light .card {
+    background: #f8f7f4;
+    border: 1px solid rgba(26, 26, 24, 0.10);
+  }
+  .dark .card {
+    background: #161b22;
+    border: 1px solid rgba(239, 236, 230, 0.10);
+  }
+  .sizes {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 14px;
+    height: 84px;
+    margin-bottom: 14px;
+  }
+  .lg svg { width: 76px; height: 76px; display: block; }
+  .sm svg { width: 36px; height: 36px; display: block; }
+  .label {
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 3px;
+  }
+  .sub {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 10.5px;
+    opacity: 0.58;
+  }
+</style>
+</head>
+<body>
+  <section class="panel light">
+    <div class="kicker">GitHub Light Mode (#ffffff / #f8f7f4) · 76px + 36px README Preview</div>
+    <div class="banner-wrap">$(banner_light)</div>
+    <div class="grid">$(row_cards("L"))</div>
+  </section>
+  <section class="panel dark">
+    <div class="kicker">GitHub Dark Mode (#0d1117 / #161b22) · 76px + 36px README Preview</div>
+    <div class="banner-wrap">$(banner_dark)</div>
+    <div class="grid">$(row_cards("D"))</div>
+  </section>
+</body>
+</html>
+"""
+    rasterize_html(chrome, html, joinpath(out_dir, "contact-sheet.png"), 1400, 1210)
+end
+
+function render_banner_png(chrome::String, svg_path::String, png_path::String)
+    svg = read(svg_path, String)
+    html = """
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><style>
+  html, body { margin: 0; padding: 0; background: transparent; overflow: hidden; }
+  svg { display: block; width: 1200px; height: 280px; }
+</style></head><body>$(svg)</body></html>
+"""
+    rasterize_html(chrome, html, png_path, 1200, 280)
 end
 
 # ---------------------------------------------------------------------------
@@ -495,34 +463,41 @@ end
 # ---------------------------------------------------------------------------
 
 function main(args::Vector{String} = ARGS)
-    banners_only = "--banners-only" in args
+    no_png = "--no-png" in args
     repo_root = normpath(joinpath(@__DIR__, ".."))
     out_dir = joinpath(repo_root, "assets", "logos")
     mkpath(out_dir)
 
-    println("Generating GroupTherapyOrg brand assets in: ", out_dir)
-    println("  Fonts -> gallery: $(FONT_GALLERY) | sub: $(FONT_SUB) | mono: $(FONT_MONO)")
+    println("Generating GroupTherapyOrg brand SVGs in: ", out_dir)
 
-    if !banners_only
-        for (slug, _, draw_fn) in MARKS
-            for pal in (WASHI_LIGHT, OBSIDIAN_DARK)
-                base = joinpath(out_dir, "$(slug)-$(pal.name)")
-                render_mark(draw_fn, pal, base)
-                println("  ✓ $(slug)-$(pal.name).{svg,png}")
-            end
+    assets = [
+        ("grouptherapy.svg",              svg_grouptherapy()),
+        ("wasmtarget.svg",                svg_wasmtarget()),
+        ("therapy.svg",                   svg_therapy()),
+        ("wasmmakie.svg",                 svg_wasmmakie()),
+        ("snapshot.svg",                  svg_snapshot()),
+        ("grouptherapy-banner-light.svg", svg_banner(:light)),
+        ("grouptherapy-banner-dark.svg",  svg_banner(:dark)),
+    ]
+
+    for (filename, content) in assets
+        write(joinpath(out_dir, filename), content)
+        println("  ✓ ", filename)
+    end
+
+    if !no_png
+        chrome = find_chrome()
+        if chrome !== nothing
+            render_banner_png(chrome, joinpath(out_dir, "grouptherapy-banner-light.svg"),
+                              joinpath(out_dir, "grouptherapy-banner-light.png"))
+            render_banner_png(chrome, joinpath(out_dir, "grouptherapy-banner-dark.svg"),
+                              joinpath(out_dir, "grouptherapy-banner-dark.png"))
+            render_contact_sheet(chrome, out_dir)
+            println("  ✓ grouptherapy-banner-{light,dark}.png")
+            println("  ✓ contact-sheet.png")
+        else
+            @warn "Headless Chrome/Chromium not found; skipped PNG contact sheet rasterization."
         end
-    end
-
-    for pal in (WASHI_LIGHT, OBSIDIAN_DARK)
-        base = joinpath(out_dir, "grouptherapy-banner-$(pal.name)")
-        render_banner(pal, base)
-        println("  ✓ grouptherapy-banner-$(pal.name).{svg,png}")
-    end
-
-    if !banners_only
-        contact_path = joinpath(out_dir, "contact-sheet.png")
-        render_contact_sheet(contact_path)
-        println("  ✓ contact-sheet.png")
     end
     println("Done.")
 end

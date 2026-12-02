@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100" role="img" aria-label="WasmTarget.jl">
+  <defs>
+    <radialGradient id="wt-b" cx="0.34" cy="0.30" r="0.82">
+      <stop offset="0" stop-color="#7896ff"/>
+      <stop offset="0.55" stop-color="#4063D8"/>
+      <stop offset="1" stop-color="#223b94"/>
+    </radialGradient>
+    <radialGradient id="wt-r" cx="0.34" cy="0.30" r="0.82">
+      <stop offset="0" stop-color="#f79287"/>
+      <stop offset="0.55" stop-color="#CB3C33"/>
+      <stop offset="1" stop-color="#7e1e18"/>
+    </radialGradient>
+    <radialGradient id="wt-s" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#b8ceff"/>
+      <stop offset="1" stop-color="#4063D8"/>
+    </radialGradient>
+  </defs>
+  <!-- Tactile crosshair tabs in warm paper + bold ink so they pop on light and dark -->
+  <rect x="44.5" y="5"  width="11" height="16" rx="5.5" fill="#FBF8F1" stroke="#211C16" stroke-width="4.2"/>
+  <rect x="44.5" y="79" width="11" height="16" rx="5.5" fill="#FBF8F1" stroke="#211C16" stroke-width="4.2"/>
+  <rect x="5"  y="44.5" width="16" height="11" rx="5.5" fill="#FBF8F1" stroke="#211C16" stroke-width="4.2"/>
+  <rect x="79" y="44.5" width="16" height="11" rx="5.5" fill="#FBF8F1" stroke="#211C16" stroke-width="4.2"/>
+
+  <!-- Outer warm-paper ring -->
+  <circle cx="50" cy="50" r="36" fill="#FBF8F1" stroke="#211C16" stroke-width="4.8"/>
+  <!-- Rich Julia Indigo target band -->
+  <circle cx="50" cy="50" r="26" fill="url(#wt-b)" stroke="#211C16" stroke-width="4.2"/>
+  <!-- Inner warm-paper separator -->
+  <circle cx="50" cy="50" r="16.5" fill="#FBF8F1" stroke="#211C16" stroke-width="3.6"/>
+  <!-- Luminous Julia Coral center core -->
+  <circle cx="50" cy="50" r="9.5" fill="url(#wt-r)" stroke="#211C16" stroke-width="3.0"/>
+  <!-- Specular glint -->
+  <circle cx="47.2" cy="47.2" r="2.3" fill="#FBF8F1" opacity="0.92"/>
+  <!-- Small SpaceStation-family sparkle -->
+  <path d="M84 14 L85.4 19.2 L90.6 20.6 L85.4 22 L84 27.2 L82.6 22 L77.4 20.6 L82.6 19.2 Z" fill="url(#wt-s)"/>
+</svg>

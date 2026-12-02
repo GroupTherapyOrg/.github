@@ -3,7 +3,7 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/GroupTherapyOrg/.github/main/assets/logos/grouptherapy-banner-dark.svg">
   <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/GroupTherapyOrg/.github/main/assets/logos/grouptherapy-banner-light.svg">
-  <img alt="Group Therapy: Julia to WebAssembly, full-stack web apps, and Pluto tools" src="https://raw.githubusercontent.com/GroupTherapyOrg/.github/main/assets/logos/grouptherapy-banner-light.svg" width="100%">
+  <img alt="Group Therapy: Julia to WebAssembly, Full-Stack Web Apps, Pluto Tools" src="https://raw.githubusercontent.com/GroupTherapyOrg/.github/main/assets/logos/grouptherapy-banner-light.svg" width="100%">
 </picture>
 
 <br>
@@ -19,7 +19,7 @@
 <table>
   <thead>
     <tr>
-      <th align="center" width="72"></th>
+      <th align="center" width="64"></th>
       <th align="left" width="170">Package</th>
       <th align="left">Description</th>
     </tr>
@@ -27,11 +27,7 @@
   <tbody>
     <tr>
       <td align="center" valign="middle">
-        <picture>
-          <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/GroupTherapyOrg/.github/main/assets/logos/wasmtarget-dark.svg">
-          <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/GroupTherapyOrg/.github/main/assets/logos/wasmtarget-light.svg">
-          <img alt="WasmTarget.jl" src="https://raw.githubusercontent.com/GroupTherapyOrg/.github/main/assets/logos/wasmtarget-light.svg" width="52" height="52">
-        </picture>
+        <img alt="WasmTarget.jl" src="https://raw.githubusercontent.com/GroupTherapyOrg/.github/main/assets/logos/wasmtarget.svg" width="40" height="40">
       </td>
       <td valign="middle">
         <strong><a href="https://github.com/GroupTherapyOrg/WasmTarget.jl">WasmTarget.jl</a></strong>
@@ -42,11 +38,7 @@
     </tr>
     <tr>
       <td align="center" valign="middle">
-        <picture>
-          <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/GroupTherapyOrg/.github/main/assets/logos/therapy-dark.svg">
-          <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/GroupTherapyOrg/.github/main/assets/logos/therapy-light.svg">
-          <img alt="Therapy.jl" src="https://raw.githubusercontent.com/GroupTherapyOrg/.github/main/assets/logos/therapy-light.svg" width="52" height="52">
-        </picture>
+        <img alt="Therapy.jl" src="https://raw.githubusercontent.com/GroupTherapyOrg/.github/main/assets/logos/therapy.svg" width="40" height="40">
       </td>
       <td valign="middle">
         <strong><a href="https://github.com/GroupTherapyOrg/Therapy.jl">Therapy.jl</a></strong>
@@ -57,11 +49,7 @@
     </tr>
     <tr>
       <td align="center" valign="middle">
-        <picture>
-          <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/GroupTherapyOrg/.github/main/assets/logos/wasmmakie-dark.svg">
-          <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/GroupTherapyOrg/.github/main/assets/logos/wasmmakie-light.svg">
-          <img alt="WasmMakie.jl" src="https://raw.githubusercontent.com/GroupTherapyOrg/.github/main/assets/logos/wasmmakie-light.svg" width="52" height="52">
-        </picture>
+        <img alt="WasmMakie.jl" src="https://raw.githubusercontent.com/GroupTherapyOrg/.github/main/assets/logos/wasmmakie.svg" width="40" height="40">
       </td>
       <td valign="middle">
         <strong><a href="https://github.com/GroupTherapyOrg/WasmMakie.jl">WasmMakie.jl</a></strong>
@@ -72,11 +60,7 @@
     </tr>
     <tr>
       <td align="center" valign="middle">
-        <picture>
-          <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/GroupTherapyOrg/.github/main/assets/logos/snapshot-dark.svg">
-          <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/GroupTherapyOrg/.github/main/assets/logos/snapshot-light.svg">
-          <img alt="Snapshot.jl" src="https://raw.githubusercontent.com/GroupTherapyOrg/.github/main/assets/logos/snapshot-light.svg" width="52" height="52">
-        </picture>
+        <img alt="Snapshot.jl" src="https://raw.githubusercontent.com/GroupTherapyOrg/.github/main/assets/logos/snapshot.svg" width="40" height="40">
       </td>
       <td valign="middle">
         <strong><a href="https://github.com/GroupTherapyOrg/Snapshot.jl">Snapshot.jl</a></strong>
@@ -87,7 +71,7 @@
     </tr>
     <tr>
       <td align="center" valign="middle">
-        <img alt="SpaceStation.jl" src="https://raw.githubusercontent.com/GroupTherapyOrg/SpaceStation.jl/main/frontend/img/spacestation.svg" width="44" height="44">
+        <img alt="SpaceStation.jl" src="https://raw.githubusercontent.com/GroupTherapyOrg/SpaceStation.jl/main/frontend/img/spacestation.svg" width="40" height="40">
       </td>
       <td valign="middle">
         <strong><a href="https://github.com/GroupTherapyOrg/SpaceStation.jl">SpaceStation.jl</a></strong>

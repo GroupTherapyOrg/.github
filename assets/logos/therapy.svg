@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100" role="img" aria-label="Therapy.jl">
+  <defs>
+    <radialGradient id="th-g" cx="0.38" cy="0.25" r="0.85">
+      <stop offset="0" stop-color="#8fe07d"/>
+      <stop offset="0.52" stop-color="#389826"/>
+      <stop offset="1" stop-color="#1b5812"/>
+    </radialGradient>
+    <radialGradient id="th-p" cx="0.35" cy="0.30" r="0.82">
+      <stop offset="0" stop-color="#c9bff5"/>
+      <stop offset="0.55" stop-color="#8b7fd4"/>
+      <stop offset="1" stop-color="#5346a3"/>
+    </radialGradient>
+    <clipPath id="th-card-clip">
+      <rect x="13" y="15" width="74" height="72" rx="15"/>
+    </clipPath>
+  </defs>
+
+  <!-- Tactile warm-paper card base matching Snapshot's craft -->
+  <rect x="13" y="15" width="74" height="72" rx="15" fill="#FBF8F1"/>
+
+  <!-- Interior clipped cleanly to the rounded card -->
+  <g clip-path="url(#th-card-clip)">
+    <!-- Soft sky signal ripples radiating from the reactive orb -->
+    <circle cx="64" cy="35" r="18" fill="none" stroke="#8b7fd4" stroke-width="3.6" opacity="0.55"/>
+    <circle cx="64" cy="35" r="29" fill="none" stroke="#4063D8" stroke-width="3.2" opacity="0.34"/>
+
+    <!-- Subtle water/horizon band -->
+    <path d="M10 69 Q30 62 50 67 T92 64 L92 92 L10 92 Z" fill="#4063D8" opacity="0.20"/>
+
+    <!-- Luminous Julia-Green floating island wave -->
+    <path d="M10 66 C24 44, 48 44, 62 60 C72 70, 82 68, 92 62 L92 92 L10 92 Z"
+          fill="url(#th-g)" stroke="#211C16" stroke-width="4.6" stroke-linejoin="round"/>
+  </g>
+
+  <!-- Crisp outer card stroke over clipped content -->
+  <rect x="13" y="15" width="74" height="72" rx="15" fill="none" stroke="#211C16" stroke-width="5"/>
+
+  <!-- Luminous lavender signal orb perched above the island -->
+  <circle cx="64" cy="35" r="10.5" fill="url(#th-p)" stroke="#211C16" stroke-width="3.8"/>
+  <circle cx="61.0" cy="32.0" r="2.6" fill="#FBF8F1" opacity="0.92"/>
+
+  <!-- Playful 4-point signal spark -->
+  <path d="M84 9 L85.5 14.5 L91 16 L85.5 17.5 L84 23 L82.5 17.5 L77 16 L82.5 14.5 Z" fill="#8b7fd4"/>
+</svg>

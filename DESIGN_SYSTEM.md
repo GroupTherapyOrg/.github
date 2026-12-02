@@ -196,20 +196,21 @@ pre {
 
 ## 5. Brand Marks
 
-All five GroupTherapyOrg marks are generated reproducibly in pure Julia with `CairoMakie` via [`logos/generate_logos.jl`](logos/generate_logos.jl). Each ships as `-light.svg`, `-dark.svg`, `-light.png` (`4x`), and `-dark.png` (`4x`) on `#F6F5F1` (light) and `#0D0D0D` (dark) square cards with gossamer `1.25pt` to `1.75pt` spectral hairlines.
+While page layouts stay flat, quiet, and architectural (`4px` to `6px` radii, flat `1px` hairlines), package icon marks follow the playful, tactile craft of `SpaceStation.jl` and `Snapshot.jl`: transparent backgrounds, warm `#FBF8F1` paper shapes with crisp `#211C16` strokes, and luminous Julia-family colors that read immediately at `32px` to `44px` on both light and dark surfaces.
 
-| Base Name | Package | Hairline Motif | Label |
-|---|---|---|---|
-| `grouptherapy` | Organization | Four offset overlapping spectral rings | `GROUP` / `THERAPY` |
-| `grouptherapy-banner` | Organization Banner | Wide `4:1` banner with four offset rings left and wordmark right | `GROUP THERAPY` |
-| `wasmtarget` | `WasmTarget.jl` | Four concentric rings with two orthogonal crosshair ticks | `WASM` / `TARGET` |
-| `therapy` | `Therapy.jl` | Four eccentric ripple rings expanding from an offset focus | `THERAPY` |
-| `wasmmakie` | `WasmMakie.jl` | Hairline L-axes with ticks and three muted-spectral Gaussian curves | `WASM` / `MAKIE` |
-| `snapshot` | `Snapshot.jl` | Three diagonally stepped hairline frames with centered aperture ring | `SNAPSHOT` |
+All icons and org banners are generated reproducibly via [`logos/generate_logos.jl`](logos/generate_logos.jl) (pure Julia, zero external packages).
 
-`SpaceStation.jl` uses its existing emblem at [`SpaceStation.jl/frontend/img/spacestation.svg`](https://github.com/GroupTherapyOrg/SpaceStation.jl/blob/main/frontend/img/spacestation.svg).
+| File | Package | Motif |
+|---|---|---|
+| [`assets/logos/grouptherapy.svg`](assets/logos/grouptherapy.svg) | Organization | Four overlapping Julia-family rings (transparent) |
+| [`assets/logos/grouptherapy-banner-light.svg`](assets/logos/grouptherapy-banner-light.svg) / [`-dark.svg`](assets/logos/grouptherapy-banner-dark.svg) | Organization Banner | Wide `1200x280` banner with overlapping rings and bold wordmark |
+| [`assets/logos/wasmtarget.svg`](assets/logos/wasmtarget.svg) | `WasmTarget.jl` | Warm-paper & ink crosshair target with indigo band and coral core |
+| [`assets/logos/therapy.svg`](assets/logos/therapy.svg) | `Therapy.jl` | Tactile warm-paper tile with luminous green island, signal ripples, and lavender orb |
+| [`assets/logos/wasmmakie.svg`](assets/logos/wasmmakie.svg) | `WasmMakie.jl` | Mini warm-paper plot card with crisp L-axes, bold curves, and three glowing data dots |
+| [`assets/logos/snapshot.svg`](assets/logos/snapshot.svg) | `Snapshot.jl` | Canonical `Snapshot` stacked warm-paper cards with lavender front card and shutter dot |
+| [`SpaceStation.jl/frontend/img/spacestation.svg`](https://github.com/GroupTherapyOrg/SpaceStation.jl/blob/main/frontend/img/spacestation.svg) | `SpaceStation.jl` | Canonical three luminous Julia-family planet spheres with blue star twinkles |
 
-### Light / Dark `<picture>` Usage
+### Light / Dark `<picture>` Banner Usage
 
 ```html
 <picture>
@@ -222,6 +223,6 @@ All five GroupTherapyOrg marks are generated reproducibly in pure Julia with `Ca
 ### Regenerating Assets
 
 ```sh
-julia --project=logos logos/generate_logos.jl                # all 5 marks, both banners, and contact sheet
-julia --project=logos logos/generate_logos.jl --banners-only # banners only
+julia logos/generate_logos.jl          # all transparent SVGs, banners, and contact-sheet.png
+julia logos/generate_logos.jl --no-png # SVGs only
 ```
