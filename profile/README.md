@@ -78,12 +78,3 @@
     </tr>
   </tbody>
 </table>
-
-<br>
-
-## Links
-
-- **Docs:** [WasmTarget.jl](https://grouptherapyorg.github.io/WasmTarget.jl/) · [Therapy.jl](https://grouptherapyorg.github.io/Therapy.jl/) · [WasmMakie.jl](https://grouptherapyorg.github.io/WasmMakie.jl/) · [Snapshot.jl](https://grouptherapyorg.github.io/Snapshot.jl/)
-- **Workspace Demo:** [spacestation-demo](https://github.com/GroupTherapyOrg/spacestation-demo)
-- **Design System:** [DESIGN_SYSTEM.md](https://github.com/GroupTherapyOrg/.github/blob/main/DESIGN_SYSTEM.md)
-- **Logo Generator:** [logos/generate_logos.jl](https://github.com/GroupTherapyOrg/.github/blob/main/logos/generate_logos.jl)
