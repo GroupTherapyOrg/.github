@@ -372,12 +372,12 @@ function render_banner(pal::Palette, out_base::AbstractString)
         linecap = :round,
     )
 
-    # Quiet minimal subtitle tucked cleanly underneath
+    # Quiet factual subtitle tucked cleanly underneath
     text!(
-        ax, x_right, 106.0;
-        text = "Julia via WasmGC   ·   Reactive Web   ·   Scientific Plotting   ·   Calm Notebooks",
+        ax, x_right, 108.0;
+        text = "JULIA TO WASMGC   ·   ISLANDS   ·   NOTEBOOK TOOLING",
         font = FONT_SUB,
-        fontsize = 14.2,
+        fontsize = 11.8,
         color = pal.ink_secondary,
         align = (:right, :center),
     )
@@ -472,19 +472,22 @@ end
 # Main Entrypoint
 # ---------------------------------------------------------------------------
 
-function main()
+function main(args::Vector{String} = ARGS)
+    banners_only = "--banners-only" in args
     repo_root = normpath(joinpath(@__DIR__, ".."))
     out_dir = joinpath(repo_root, "assets", "logos")
     mkpath(out_dir)
 
-    println("Generating GroupTherapyOrg gallery brand assets in: ", out_dir)
+    println("Generating GroupTherapyOrg brand assets in: ", out_dir)
     println("  Fonts -> gallery: $(FONT_GALLERY) | sub: $(FONT_SUB) | mono: $(FONT_MONO)")
 
-    for (slug, _, draw_fn) in MARKS
-        for pal in (WASHI_LIGHT, OBSIDIAN_DARK)
-            base = joinpath(out_dir, "$(slug)-$(pal.name)")
-            render_mark(draw_fn, pal, base)
-            println("  ✓ $(slug)-$(pal.name).{svg,png}")
+    if !banners_only
+        for (slug, _, draw_fn) in MARKS
+            for pal in (WASHI_LIGHT, OBSIDIAN_DARK)
+                base = joinpath(out_dir, "$(slug)-$(pal.name)")
+                render_mark(draw_fn, pal, base)
+                println("  ✓ $(slug)-$(pal.name).{svg,png}")
+            end
         end
     end
 
@@ -494,9 +497,11 @@ function main()
         println("  ✓ grouptherapy-banner-$(pal.name).{svg,png}")
     end
 
-    contact_path = joinpath(out_dir, "contact-sheet.png")
-    render_contact_sheet(contact_path)
-    println("  ✓ contact-sheet.png")
+    if !banners_only
+        contact_path = joinpath(out_dir, "contact-sheet.png")
+        render_contact_sheet(contact_path)
+        println("  ✓ contact-sheet.png")
+    end
     println("Done.")
 end
 
