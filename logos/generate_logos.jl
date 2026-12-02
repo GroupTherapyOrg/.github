@@ -230,79 +230,101 @@ function draw_therapy!(ax, pal::Palette; scale::Float64 = 1.0)
 end
 
 # ---------------------------------------------------------------------------
-# 4. WasmMakie — Gossamer Phase-Shifted Harmonic Waves Inside a Hairline Ring
+# 4. WasmMakie — Hairline L-Axes + Muted Spectral Gaussian Curves (No Outer Ring)
 # ---------------------------------------------------------------------------
 
 function draw_wasmmakie!(ax, pal::Palette; scale::Float64 = 1.0)
     draw_gallery_card!(ax, pal, ["WASM", "MAKIE"]; scale = scale)
 
-    cx, cy = -0.16, 0.19
-    R = 0.47
-    lw = max(1.10, 1.55 * scale)
+    # Open architectural plot frame positioned in the upper-left quiet space
+    x0, x1 = -0.62, 0.34
+    y0, y1 = -0.22, 0.64
+    w = x1 - x0
+    h = y1 - y0
 
-    # Single quiet circular framing ring
-    draw_ring!(ax, cx, cy, R;
-               color = with_alpha(pal.ink, pal.name == :dark ? 0.38 : 0.36),
-               linewidth = max(0.95, 1.35 * scale))
+    axis_color = with_alpha(pal.ink, pal.name == :dark ? 0.54 : 0.48)
+    tick_color = with_alpha(pal.ink, pal.name == :dark ? 0.44 : 0.40)
+    axis_lw = max(1.0, 1.35 * scale)
+    tick_lw = max(0.85, 1.15 * scale)
+    curve_lw = max(1.10, 1.55 * scale)
 
-    # Four gossamer phase-shifted harmonic hairline waves tapered smoothly via Hann window
-    waves = [
-        (pal.indigo,  0.00, 0.25, 1.15, 0.78),
-        (pal.pine,    0.65, 0.22, 1.05, 0.72),
-        (pal.plum,    1.35, 0.19, 0.95, 0.66),
-        (pal.crimson, 2.10, 0.16, 1.25, 0.62),
+    # Delicate L-axes (clean y and x axes)
+    lines!(
+        ax,
+        [Point2f(x0, y1), Point2f(x0, y0), Point2f(x1, y0)];
+        color = axis_color,
+        linewidth = axis_lw,
+        linecap = :round,
+        joinstyle = :miter,
+    )
+
+    # Subtle outward hairline ticks
+    tlen = 0.042
+    for frac in (0.28, 0.58, 0.88)
+        ty = y0 + frac * h
+        lines!(ax, [Point2f(x0 - tlen, ty), Point2f(x0, ty)];
+               color = tick_color, linewidth = tick_lw, linecap = :round)
+        tx = x0 + frac * w
+        lines!(ax, [Point2f(tx, y0 - tlen), Point2f(tx, y0)];
+               color = tick_color, linewidth = tick_lw, linecap = :round)
+    end
+
+    # Three graceful muted-spectral Gaussian / harmonic curves floating cleanly above the axis
+    y_base = y0 + 0.06 * h
+    amp_max = 0.78 * h
+    curves = [
+        # (color, center μ, width σ, relative height, alpha)
+        (pal.indigo,  0.40, 0.145, 0.96, pal.name == :dark ? 0.84 : 0.82),
+        (pal.crimson, 0.63, 0.160, 0.70, pal.name == :dark ? 0.78 : 0.76),
+        (pal.pine,    0.29, 0.185, 0.46, pal.name == :dark ? 0.72 : 0.70),
     ]
-    n = 260
-    r_inner = R - 0.03
-    ts = range(-1.0, 1.0; length = n)
-    for (col, phase, amp, freq, alpha) in waves
-        xs = Float32[]
-        ys = Float32[]
-        for t in ts
-            dx = t * r_inner
-            # Smooth Hann window (zero slope at endpoints) so waves float cleanly inside the ring
-            env = cos(0.5 * π * t)^2
-            dy = amp * env * sin(π * freq * t + phase)
-            if dx^2 + dy^2 <= (R - 0.015)^2
-                push!(xs, Float32(cx + dx))
-                push!(ys, Float32(cy + dy))
-            end
-        end
-        lines!(ax, xs, ys; color = with_alpha(col, alpha), linewidth = lw, linecap = :round)
+    ts = range(0.03, 0.97; length = 220)
+    for (col, μ, σ, rel_h, alpha) in curves
+        xs = Float32[x0 + t * w for t in ts]
+        ys = Float32[y_base + rel_h * amp_max * exp(-0.5 * ((t - μ) / σ)^2) for t in ts]
+        lines!(ax, xs, ys; color = with_alpha(col, alpha), linewidth = curve_lw, linecap = :round)
     end
 end
 
 # ---------------------------------------------------------------------------
-# 5. Snapshot — Whisper-Thin Aperture Ring Framed by 4 Delicate Corner Crop Marks
+# 5. Snapshot — Stepped Hairline Frame Stack + Aperture Ring (Blended Existing Logo)
 # ---------------------------------------------------------------------------
 
 function draw_snapshot!(ax, pal::Palette; scale::Float64 = 1.0)
     draw_gallery_card!(ax, pal, ["SNAPSHOT"]; scale = scale)
 
+    # Blend Snapshot's existing 3-stepped-frame + aperture-dot icon into our gallery hairlines
     cx, cy = -0.16, 0.19
+    s = 0.60                  # square frame side length
+    half = s / 2
+    r_corner = 0.072          # crisp architectural rounded corner
+    step = 0.125              # diagonal cascade offset (upper-left -> lower-right)
     lw = max(1.10, 1.55 * scale)
 
-    # Delicate gallery corner crop marks (open viewfinder aperture)
-    b = 0.50
-    arm = 0.14
-    crop_color = with_alpha(pal.ink, pal.name == :dark ? 0.52 : 0.48)
-    crop_lw = max(0.95, 1.35 * scale)
-    corners = [
-        [Point2f(cx - b, cy + b - arm), Point2f(cx - b, cy + b), Point2f(cx - b + arm, cy + b)],
-        [Point2f(cx + b - arm, cy + b), Point2f(cx + b, cy + b), Point2f(cx + b, cy + b - arm)],
-        [Point2f(cx + b, cy - b + arm), Point2f(cx + b, cy - b), Point2f(cx + b - arm, cy - b)],
-        [Point2f(cx - b + arm, cy - b), Point2f(cx - b, cy - b), Point2f(cx - b, cy - b + arm)],
+    frames = [
+        # Back-to-front stepped frames (opaque card-bg fill preserves clean Snapshot layering)
+        (cx - step, cy + step, pal.indigo,  pal.name == :dark ? 0.58 : 0.56, 0.0),
+        (cx,        cy,        pal.pine,    pal.name == :dark ? 0.66 : 0.64, 0.0),
+        (cx + step, cy - step, pal.plum,    pal.name == :dark ? 0.86 : 0.84, pal.name == :dark ? 0.10 : 0.07),
     ]
-    for cpts in corners
-        lines!(ax, cpts; color = crop_color, linewidth = crop_lw, linecap = :round, joinstyle = :round)
+
+    for (fx, fy, col, stroke_alpha, wash_alpha) in frames
+        pts = rounded_rect_pts(fx - half, fy - half, fx + half, fy + half, r_corner; n_corner = 18)
+        poly!(ax, pts; color = pal.bg, strokewidth = 0)
+        if wash_alpha > 0.0
+            poly!(ax, pts; color = with_alpha(col, wash_alpha), strokewidth = 0)
+        end
+        draw_closed_line!(ax, pts; color = with_alpha(col, stroke_alpha), linewidth = lw)
     end
 
-    # Gossamer aperture rings suspended calmly inside the crop frame
-    a_hi = pal.name == :dark ? 0.76 : 0.78
-    a_lo = pal.name == :dark ? 0.62 : 0.64
-    draw_ring!(ax, cx,          cy,          0.39; color = with_alpha(pal.plum,    a_hi), linewidth = lw)
-    draw_ring!(ax, cx + 0.018,  cy - 0.015,  0.34; color = with_alpha(pal.indigo,  a_lo), linewidth = lw)
-    draw_ring!(ax, cx - 0.014,  cy + 0.015,  0.27; color = with_alpha(pal.crimson, a_lo * 0.92), linewidth = max(1.0, 1.35 * scale))
+    # Centered gossamer aperture ring inside the front frame (echoing Snapshot's center circle)
+    front_x = cx + step
+    front_y = cy - step
+    draw_ring!(
+        ax, front_x, front_y, 0.112;
+        color = with_alpha(pal.crimson, pal.name == :dark ? 0.82 : 0.80),
+        linewidth = max(1.05, 1.45 * scale),
+    )
 end
 
 # ---------------------------------------------------------------------------
@@ -372,10 +394,10 @@ function render_banner(pal::Palette, out_base::AbstractString)
         linecap = :round,
     )
 
-    # Quiet factual subtitle tucked cleanly underneath
+    # Plain-English subtitle tucked cleanly underneath
     text!(
         ax, x_right, 108.0;
-        text = "JULIA TO WASMGC   ·   ISLANDS   ·   NOTEBOOK TOOLING",
+        text = "JULIA TO WEBASSEMBLY   ·   FULL-STACK WEB APPS   ·   PLUTO TOOLS",
         font = FONT_SUB,
         fontsize = 11.8,
         color = pal.ink_secondary,

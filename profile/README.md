@@ -3,12 +3,12 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/GroupTherapyOrg/.github/main/assets/logos/grouptherapy-banner-dark.svg">
   <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/GroupTherapyOrg/.github/main/assets/logos/grouptherapy-banner-light.svg">
-  <img alt="Group Therapy: Julia to WasmGC, islands, and notebook tooling" src="https://raw.githubusercontent.com/GroupTherapyOrg/.github/main/assets/logos/grouptherapy-banner-light.svg" width="100%">
+  <img alt="Group Therapy: Julia to WebAssembly, full-stack web apps, and Pluto tools" src="https://raw.githubusercontent.com/GroupTherapyOrg/.github/main/assets/logos/grouptherapy-banner-light.svg" width="100%">
 </picture>
 
 <br>
 
-**Julia to WasmGC, reactive web tooling, and Pluto notebook infrastructure.**
+**Julia to WebAssembly, full-stack web apps, and Pluto notebook workspaces.**
 
 </div>
 
@@ -52,7 +52,7 @@
         <strong><a href="https://github.com/GroupTherapyOrg/Therapy.jl">Therapy.jl</a></strong>
       </td>
       <td valign="middle">
-        Reactive web framework for Julia with Astro-style islands, Solid/Leptos signals, and WasmGC interactivity.
+        Full-stack Julia web framework built for React/SolidJS ergonomics: Astro islands, Leptos signals, and tiny WasmGC modules.
       </td>
     </tr>
     <tr>
