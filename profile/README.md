@@ -45,6 +45,17 @@
     </tr>
     <tr>
       <td align="center" valign="middle">
+        <img alt="Recall.jl" src="https://raw.githubusercontent.com/GroupTherapyOrg/.github/main/assets/logos/recall.svg" width="40">
+      </td>
+      <td valign="middle">
+        <strong><a href="https://github.com/GroupTherapyOrg/Recall.jl">Recall.jl</a></strong>
+      </td>
+      <td valign="middle">
+        Reactive database for Julia and Therapy.jl with typed tables, OCC mutations, SQLite and PostgreSQL backends, and live WebSocket sync.
+      </td>
+    </tr>
+    <tr>
+      <td align="center" valign="middle">
         <img alt="WasmMakie.jl" src="https://raw.githubusercontent.com/GroupTherapyOrg/.github/main/assets/logos/wasmmakie.svg" width="40">
       </td>
       <td valign="middle">
